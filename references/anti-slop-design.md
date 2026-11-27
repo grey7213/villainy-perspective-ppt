@@ -1,113 +1,169 @@
-# Villainy 反 AI 味设计系统与世界观色板
+# Villainy 反 AI 味设计系统与 6 套世界观色板（v2.0）
 
-> 核心原则：**AI 味来自没做决定的默认值**。高级感来自克制的颜色、硬朗的边界、单一方向的光源、极端的尺幅反差，以及只在关键时刻才释放的视觉密度。
-
----
-
-## 一、反 AI 味十诫（生成前强制检查）
-
-1. **严禁跨色相网红渐变**：禁用紫蓝渐变、紫粉渐变、彩虹霓虹渐变。只允许同色相极微弱明暗台阶。
-2. **严禁廉价发光与玻璃拟态**：禁用 `box-shadow` 零偏移彩色光晕、发光字、毛玻璃加白色内高光。深度必须来自**真实 Z 轴透视**、**有方向的硬边投影**与**明暗面切分**。
-3. **严禁“三张等宽圆角卡片并排”**：信息并列时，必须通过主次面积差（如 62% vs 38%）、发丝线分栏、阶梯纵深或不同媒介形式拉开层次，不把所有内容塞进整齐划一的圆角小盒子里。
-4. **严禁用 Emoji 当图标**：禁止用 🚀✨💡🔥 充当标题或列表图标。只用统一 `1.5px` 描边的极简几何 SVG、坐标十字准星（`+`）或纯排版序号。
-5. **严禁标题上方堆砌全大写英文小眉标**：不要给每一页都硬加一个 `FEATURE 01 · OVERVIEW` 的英文胶囊标签；元数据只落在版心边角坐标处，像建筑图纸或画册页码。
-6. **单强调色铁律**：每套演示仅允许 **1 个高饱和强调色**，每页最多出现在 1–2 个最核心的数字、关键词或激活控件上。
-7. **字体角色分明**：
-   - **大论断 / 标题**：衬线粗体（`Noto Serif SC`, `Source Han Serif SC`, `Songti SC`, Georgia）或极粗无衬线，字重 700–900，紧凑行高 `1.05–1.18`。
-   - **正文 / 界面说明**：干净无衬线（`Noto Sans SC`, `PingFang SC`, `Microsoft YaHei`, system-ui），字重 400–500。
-   - **数据 / 坐标 / 代码**：等宽字体（`JetBrains Mono`, `Cascadia Mono`, `SFMono-Regular`, monospace）+ `font-variant-numeric: tabular-nums`。绝不为了“显科技感”把中文正文写成等宽。
-8. **拒绝全篇同一个“淡入 + 上浮”**：安静页采用干净快速的水平/遮罩显露；高潮页启用 2D→3D 空间折页、等距抬升或穿墙推镜。
-9. **拒绝无意义循环动画**：不要让背景粒子漂浮、不要让按钮呼吸闪烁。只有响应用户光标视差或正在发生的转场才动。
-10. **严格视口锁定（Zero Overflow）**：单页设计画布固定为 `1600 × 900`（16:9），外层用 `transform: scale()` 等比适配视口，单页内绝不出现滚动条或文字被裁切。
+> 融合 `Editorial Swiss`、`Impeccable`、`web-design`（Awwwards SOTD 基准）与 Villainy 视觉宪法。
+> 核心铁律：**AI 味来自没做决定的默认值；顶级审美来自单一方向承诺、实体材质逻辑与克制的视觉爆发。**
 
 ---
 
-## 二、4 套高定世界观色板（直接复制为 CSS 变量）
+## 一、反 AI 味十二诫（绝对禁令）
+
+1. **严禁跨色相网红渐变**：禁用紫蓝、紫粉、青紫等 SaaS 模板渐变。颜色过渡只允许同色相极克制的明暗台阶。
+2. **严禁廉价发光与玻璃拟态**：禁用零偏移彩色光晕、发光霓虹字、`backdrop-filter` 毛玻璃加白边高光。纵深来自**真实 Z 轴透视**、**物理侧壁厚度**与**有方向的硬边阴影**。
+3. **严禁“三张等宽圆角卡片并排”**：破除模板感的第一刀——改用 `62/38` 不对称分栏、发丝线表格、阶梯纵深或交互视觉构件承载信息。
+4. **严禁 Emoji 当图标**：禁止 🚀✨💡🔥 充当要点符号。统一使用极简 `1.5px` 线性几何 SVG、测绘十字准星（`+`）或等宽坐标编号。
+5. **严禁空洞套话**：禁用“赋能未来”“全方位提升”“一站式解决方案”“Built for modern teams”。所有标题必须讲清**具体动作、具体对象或具体结果**。
+6. **严禁全篇同一种“淡入 + 上浮”**：安静页用干净的裁剪/位移显露；高潮页用 3D 空间折页、穿墙推镜或 2D→3D 等距剖面。
+7. **严禁无意义的循环动画**：禁止漂浮光球、闪烁呼吸灯、无限晃动按钮。所有动态必须响应**翻页转场、数据呈现或用户光标交互**。
+8. **单强调色武器化**：每套色板仅保留 **1 个高辨识强调色**，全页只给 1–2 个最核心数字、曲线或主交互控件，绝不四处染色。
+9. **字体角色严格分离**：
+   - **视觉主标题 / 宣言**：`Noto Serif SC` 700–900（行高 `1.04–1.14`），制造雕塑级对比；
+   - **正文 / 逻辑说明**：`Noto Sans SC` 400–500（行高 `1.62–1.72`），保证高可读性；
+   - **指标数字 / 坐标 / 代码**：`JetBrains Mono` + `tabular-nums`，绝不用等宽字体强行装“科技感”去排大段中文。
+10. **禁止错误的风格混搭（Forbidden Combos）**：
+    - 瑞士纸墨风绝不配重度发光阴影（只用发丝线与轻薄物理纸影）；
+    - 粗野工业风绝不配软绵绵的慢速弹性曲线（必须利落干脆）；
+    - 深色展厅风绝不用纯 `#000000` 死黑配纯 `#FFFFFF` 刺眼白（必须带冷/暖材质色偏）。
+11. **单页字数硬预算**：主标题 ≤ 14 字，单页正文总字数 ≤ 65 字，关键数据用视觉图形表达而非文字堆砌。
+12. **严格 1600×900 视口锁定**：外层等比缩放，任何分辨率下零滚动条、零文字裁切、零元素撞车。
+
+---
+
+## 二、6 套高定世界观色板（OKLCH 对比度校准）
 
 ### 1. `gallery-obsidian`（建筑美术馆 · 曜石暖光｜默认主推）
-适用：科技发布、AI 工作流复盘、硬核产品提案、设计作品集。
+适用：年度产品复盘、科技发布会、AI 工作流提案、高端作品集。
 ```css
 :root[data-theme="gallery-obsidian"] {
-  --bg-canvas: #0D0F12;       /* 深建筑曜石，非纯死黑 */
-  --bg-surface: #151920;      /* 展墙浅一层台阶 */
-  --bg-elevated: #1D232D;     /* 3D 抬升实体面 */
-  --ink-primary: #F2EFE9;     /* 博物馆骨白，高对比不刺眼 */
-  --ink-secondary: #98A0AC;   /* 说明灰 */
-  --ink-muted: #5A6270;       /* 图纸坐标灰 */
-  --line-hair: rgba(242, 239, 233, 0.14);
-  --line-strong: rgba(242, 239, 233, 0.34);
-  --accent: #E85D2A;          /* 建筑暖光朱橙（唯一强调色） */
-  --accent-soft: rgba(232, 93, 42, 0.16);
-  --shadow-hard: rgba(0, 0, 0, 0.58);
-  --specular: rgba(255, 224, 198, 0.12); /* 单一暖光源反光 */
+  --bg-canvas: #0C0E12;
+  --bg-surface: #141820;
+  --bg-elevated: #1D232E;
+  --bg-slab: #171C25;
+  --slab-edge: #080A0D;
+  --ink-primary: #F3EFE8;
+  --ink-secondary: #9AA3B0;
+  --ink-muted: #606A7A;
+  --line-hair: rgba(243, 239, 232, 0.13);
+  --line-strong: rgba(243, 239, 232, 0.34);
+  --accent: #EA5B28;
+  --accent-ink: #FFF8F4;
+  --accent-soft: rgba(234, 91, 40, 0.15);
+  --shadow-hard: rgba(0, 0, 0, 0.64);
+  --specular: rgba(255, 224, 196, 0.11);
+  --vector-ink: rgba(243, 239, 232, 0.22);
 }
 ```
 
 ### 2. `swiss-concrete`（瑞士国际主义 · 清水混凝土）
-适用：年终复盘、商业策略、高校学术答辩、数据报告。
+适用：商业策略复盘、高校学术答辩、咨询级数据报告。
 ```css
 :root[data-theme="swiss-concrete"] {
-  --bg-canvas: #E8E6E0;       /* 清水混凝土暖灰 */
-  --bg-surface: #F3F1EC;      /* 铜版纸面 */
-  --bg-elevated: #FFFFFF;     /* 抬升纸层 */
-  --ink-primary: #141413;     /* 碳黑墨水 */
+  --bg-canvas: #E7E5DF;
+  --bg-surface: #F2F0EB;
+  --bg-elevated: #FFFFFF;
+  --bg-slab: #F7F5F0;
+  --slab-edge: #C9C6BE;
+  --ink-primary: #141413;
   --ink-secondary: #4D4C48;
-  --ink-muted: #84827B;
+  --ink-muted: #828078;
   --line-hair: rgba(20, 20, 19, 0.14);
   --line-strong: rgba(20, 20, 19, 0.38);
-  --accent: #D7261E;          /* 瑞士国际红 */
-  --accent-soft: rgba(215, 38, 30, 0.10);
-  --shadow-hard: rgba(20, 20, 19, 0.22);
-  --specular: rgba(255, 255, 255, 0.55);
+  --accent: #D7261E;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(215, 38, 30, 0.09);
+  --shadow-hard: rgba(20, 20, 19, 0.20);
+  --specular: rgba(255, 255, 255, 0.56);
+  --vector-ink: rgba(20, 20, 19, 0.22);
 }
 ```
 
-### 3. `blueprint-studio`（精密测绘蓝图 · 工程工作室）
-适用：工科答辩、系统架构拆解、开源项目路演、技术规划。
+### 3. `blueprint-studio`（精密工程蓝图 · 普鲁士测绘）
+适用：技术架构拆解、工科毕业答辩、开源项目路演、硬件工程。
 ```css
 :root[data-theme="blueprint-studio"] {
-  --bg-canvas: #09182B;       /* 普鲁士测绘蓝 */
+  --bg-canvas: #081729;
   --bg-surface: #0F233D;
-  --bg-elevated: #163256;
+  --bg-elevated: #173459;
+  --bg-slab: #122A48;
+  --slab-edge: #050E1B;
   --ink-primary: #EEF4FA;
-  --ink-secondary: #9BB4D0;
-  --ink-muted: #5C7B9E;
+  --ink-secondary: #9AB3CF;
+  --ink-muted: #5E7FA3;
   --line-hair: rgba(238, 244, 250, 0.16);
-  --line-strong: rgba(238, 244, 250, 0.38);
-  --accent: #F4C430;          /* 测绘校准黄 */
+  --line-strong: rgba(238, 244, 250, 0.40);
+  --accent: #F4C430;
+  --accent-ink: #081729;
   --accent-soft: rgba(244, 196, 48, 0.14);
-  --shadow-hard: rgba(2, 8, 18, 0.62);
-  --specular: rgba(180, 215, 255, 0.14);
+  --shadow-hard: rgba(2, 8, 18, 0.68);
+  --specular: rgba(176, 214, 255, 0.13);
+  --vector-ink: rgba(238, 244, 250, 0.24);
 }
 ```
 
-### 4. `editorial-vermilion`（东方画册 · 宣纸朱砂）
-适用：文化传播、品牌故事、创意提案、人文研究。
+### 4. `editorial-vermilion`（东方精装画册 · 生宣朱砂）
+适用：品牌故事、文化展陈、创意视觉提案、人文研究。
 ```css
 :root[data-theme="editorial-vermilion"] {
-  --bg-canvas: #EFECE4;       /* 冷调生宣 */
-  --bg-surface: #F7F5EF;
+  --bg-canvas: #EFECE4;
+  --bg-surface: #F7F5EE;
   --bg-elevated: #FDFCF9;
-  --ink-primary: #1A1917;     /* 松烟墨 */
-  --ink-secondary: #57534C;
-  --ink-muted: #8E887E;
-  --line-hair: rgba(26, 25, 23, 0.14);
-  --line-strong: rgba(26, 25, 23, 0.34);
-  --accent: #B8292F;          /* 印泥朱砂 */
-  --accent-soft: rgba(184, 41, 47, 0.11);
-  --shadow-hard: rgba(26, 25, 23, 0.18);
-  --specular: rgba(255, 250, 240, 0.60);
+  --bg-slab: #F9F7F1;
+  --slab-edge: #D2CCC0;
+  --ink-primary: #1B1917;
+  --ink-secondary: #58534B;
+  --ink-muted: #8E877C;
+  --line-hair: rgba(27, 25, 23, 0.14);
+  --line-strong: rgba(27, 25, 23, 0.36);
+  --accent: #B8292F;
+  --accent-ink: #FFFFFF;
+  --accent-soft: rgba(184, 41, 47, 0.10);
+  --shadow-hard: rgba(27, 25, 23, 0.18);
+  --specular: rgba(255, 250, 238, 0.62);
+  --vector-ink: rgba(27, 25, 23, 0.20);
 }
 ```
 
----
+### 5. `brutalist-signal`（粗野工业信号 · 极客黑黄）
+适用：先锋产品发布、AI Agent 路演、极客开发者大会。
+```css
+:root[data-theme="brutalist-signal"] {
+  --bg-canvas: #101010;
+  --bg-surface: #181818;
+  --bg-elevated: #222222;
+  --bg-slab: #1B1B1B;
+  --slab-edge: #050505;
+  --ink-primary: #F5F5F0;
+  --ink-secondary: #A3A39E;
+  --ink-muted: #666660;
+  --line-hair: rgba(245, 245, 240, 0.15);
+  --line-strong: rgba(245, 245, 240, 0.42);
+  --accent: #D4FF00;
+  --accent-ink: #101010;
+  --accent-soft: rgba(212, 255, 0, 0.14);
+  --shadow-hard: rgba(0, 0, 0, 0.76);
+  --specular: rgba(212, 255, 0, 0.08);
+  --vector-ink: rgba(245, 245, 240, 0.22);
+}
+```
 
-## 三、1600×900 舞台排版阶梯（固定比例，绝不乱版）
-
-| 层级 | 字号 | 字重 | 行高 | 用途 |
-| :--- | :--- | :--- | :--- | :--- |
-| 巨型展示字 / 封面主标 | `84px – 118px` | `900` | `1.04` | 封面大字、极端尺幅对比的数字或宣言 |
-| 页面主标题 | `52px – 66px` | `800` | `1.12` | 每页唯一核心论断（不超过 14 字） |
-| 副标题 / 小节标题 | `24px – 30px` | `600` | `1.30` | 分栏引导或观点提炼 |
-| 正文说明 | `18px – 21px` | `400` | `1.65` | 精简观点，每段 ≤ 2–3 行 |
-| 坐标 / 注释 / 页码 | `13px – 14px` | `500` | `1.40` | 四角图纸标记、出处来源、快捷键提示 |
+### 6. `atelier-sage`（博朗工业工作室 · 暖灰鼠尾草）
+适用：工业设计、消费硬件提案、可持续战略、医疗/生活方式产品。
+```css
+:root[data-theme="atelier-sage"] {
+  --bg-canvas: #DFE3DE;
+  --bg-surface: #ECEFE9;
+  --bg-elevated: #F8F9F6;
+  --bg-slab: #F2F4F0;
+  --slab-edge: #BAC2B8;
+  --ink-primary: #17211C;
+  --ink-secondary: #485750;
+  --ink-muted: #788880;
+  --line-hair: rgba(23, 33, 28, 0.14);
+  --line-strong: rgba(23, 33, 28, 0.36);
+  --accent: #1B6B4F;
+  --accent-ink: #F4FBF8;
+  --accent-soft: rgba(27, 107, 79, 0.11);
+  --shadow-hard: rgba(23, 33, 28, 0.18);
+  --specular: rgba(255, 255, 255, 0.52);
+  --vector-ink: rgba(23, 33, 28, 0.22);
+}
+```
