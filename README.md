@@ -20,8 +20,9 @@
    - 内置合规 ECMA-376 / MS-PPTX XML 注入引擎：直接为形状和画作写入 `<a:scene3d>`（真 3D 透视相机）、`<a:sp3d>`（12–16pt 物理侧壁厚度）与 `<p159:morph option="byObject"/>`（平滑切换），配合 `!!` 同名图层，在 PowerPoint / WPS 里按右键即可丝滑触发 **2D → 3D 四层空间剥离**！
 3. **本地 Midjourney / 视觉图库零拉伸智能排版**
    - 内置 `scripts/pack_images.py` + Pillow 智能裁切（人像自动锁定上三分之一构图，绝不切头、绝不拉伸变形），支持全出血电影封面、9:16 杂志满高跨页、构图线稿↔原图双联剖析与 3D 倾斜美术馆展墙。
-4. **Villainy 反 AI 味十二诫 + 6 套高定世界观色板**
-   - 严禁紫蓝渐变、发光字、三张等宽圆角卡片与 Emoji 图标；一行 `--theme` 参数即可切换 **曜石暖光 / 清水混凝土 / 测绘蓝图 / 宣纸朱砂 / 粗野信号 / 博朗灰绿** 6 套建筑画册色板。
+4. **零 Skill 署名纯净画布 + 严格字体版式约束（v3.1 新增）**
+   - 严禁在生成的 PPT 页面印制任何 Skill 名称、引擎版本号、作者水印或 `OOXML / OKLCH` 等技术黑话；画面 100% 属于用户自己的汇报内容。
+   - 严格锁死中文字体角色（主标 `Noto Serif SC / 思源宋体`、正文 `Noto Sans SC / 思源黑体`、纯数字等宽）、16:9 字号阶梯与 ≥ 35% 呼吸留白（详见 `references/typography-rules.md`）。
 5. **可选附带网页交互增强版**
    - 需要在线展示或录屏炫技时，还可按需额外输出带鼠标聚光灯、拖拽幕帘和 60fps 交互的 `index.html`。
 
@@ -74,7 +75,8 @@ villainy-perspective-ppt/
 │   ├── build_pptx.py                 # 核心原生 .pptx 编译器（OOXML 真 3D 透视 + 厚度 + Morph）
 │   └── pack_images.py                # 本地生图资产扫描、画幅分类与智能压缩脚本
 ├── references/
-│   ├── anti-slop-design.md           # 反 AI 味十二诫 + 6 套 OKLCH 世界观色板
+│   ├── typography-rules.md           # v3.1 新增：零 Skill 署名铁律、中文字体锁死与留白规范
+│   ├── anti-slop-design.md           # 反 AI 味十二诫 + 6 套世界观色板
 │   ├── art-direction-gallery.md      # 风格化大图画幅规则与视觉艺术指导规范
 │   ├── perspective-engine.md         # 可选网页交互增强版 CSS 3D 规范
 │   └── interaction-arsenal.md        # 可选网页交互增强版 8 大构件库

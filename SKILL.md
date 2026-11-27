@@ -8,14 +8,16 @@ description: >
   仅在用户额外要求“同时给网页交互版”时才附带输出 HTML。
 metadata:
   author: AIGCVillainy (grey7213)
-  version: 3.0.0
+  version: 3.1.0
   license: MIT
   repository: https://github.com/grey7213/villainy-perspective-ppt
 ---
 
-# Villainy Perspective PPT v3.0 — 原生可编辑 `.pptx` × 真 3D 透视错觉引擎
+# Villainy Perspective PPT v3.1 — 原生可编辑 `.pptx` × 空间透视与严格排版引擎
 
-> **核心规范（不可违背）**：用户要的是 PPT，**默认主产物必须是真正的原生 `.pptx` 文件**（可直接用 WPS 演示 / Microsoft PowerPoint 双击打开、逐字修改、F5 全屏放映且自带 3D 透视与平滑切换动画）。绝不能只给一个 `index.html` 糊弄交差！
+> **两大不可违背底线**：
+> 1. **原生可编辑 `.pptx` 优先**：默认主产物必须是可在 WPS / Microsoft PowerPoint 直接打开编辑与 F5 放映的 `.pptx` 文件（HTML 仅在用户主动要求时作为可选附加项）。
+> 2. **零 Skill 署名、零工程黑话**：**严禁**在生成的 PPT 页面上印制任何 Skill 名称、作者水印、引擎版本号、GitHub 链接或 `OOXML / OKLCH / Anti-Slop` 等元术语——画面 100% 属于用户自己的内容！
 
 ---
 
@@ -28,10 +30,11 @@ python scripts/pack_images.py --src "<本地图片文件夹>" --out "./assets" -
 ```
 读取 `assets/manifest.json`，按 `landscape`（横幅封面 / 构图对比 / 终章）与 `portrait`（高定杂志满高跨页 / 3D 展墙）分配画幅。
 
-### Step 2｜定调与真实任务结构（严禁空洞自夸模板）
-根据用户真实任务（年终复盘 / AI 视觉创意提案 / 产品发布会 / 毕业答辩 / 商业路演）确定：
-1. **主世界观色板**：从 `references/anti-slop-design.md` 6 套非默认色板中选择 1 套（默认 `gallery-obsidian` 曜石暖光，也支持 `swiss-concrete` / `blueprint-studio` / `editorial-vermilion` / `brutalist-signal` / `atelier-sage`）。
-2. **核心页型编排（推荐 8–10 页，相邻页不同构图）**：
+### Step 2｜定调、字体约束与真实任务结构（严禁空洞自夸与水印噪音）
+严格读取 `references/typography-rules.md` 与 `references/anti-slop-design.md`，根据用户真实任务确定：
+1. **严格字体与字号锁死**：标题用 `Noto Serif SC / 思源宋体`（封面 `54–68pt`，内页 `28–34pt`），正文用 `Noto Sans SC / 思源黑体`（`12–13.5pt`，行距 `1.55`，单页 ≤ 55 字），纯数字用等宽字体；禁止堆砌全大写英文眉标与四边工程水印。
+2. **主世界观色板**：从 6 套非默认色板中选 1 套（默认 `gallery-obsidian` 曜石暖光）。
+3. **核心页型编排（推荐 8–9 页，相邻页不同构图）**：
    - **第 1 页｜电影全出血封面**：原生大图 + 定向暗幕 + 巨型衬线主标 + 展签卡片。
    - **第 2 页｜非对称高定杂志跨页**：左侧满高竖图出血 + 右侧三段发丝线大字宣言（零圆角卡片堆砌）。
    - **第 3 页｜构图透视线稿 vs 原图双联剖析**：左半去色高对比 + 原生矢量三分线与透视焦点准星，右半全彩成图。
@@ -64,6 +67,7 @@ python scripts/build_pptx.py --assets "./assets" --out "<桌面或目标路径>/
 
 - `scripts/build_pptx.py`：**v3.0 核心原生 `.pptx` 编译器**（内含合规 OOXML `<a:scene3d>` 真 3D 透视、`<a:sp3d>` 实体厚度、`<p159:morph>` 平滑切换、Pillow 零拉伸智能裁切与 6 套色板）。
 - `scripts/pack_images.py`：本地 Midjourney / 生图资产扫描、画幅分类与 60fps 轻量化压缩脚本。
-- `references/anti-slop-design.md`：Villainy 反 AI 味十二诫 + 6 套 OKLCH 世界观色板。
+- `references/typography-rules.md`：**v3.1 新增：零 Skill 署名铁律、中文字体家族锁死、16:9 精准字号阶梯与留白规范**。
+- `references/anti-slop-design.md`：反 AI 味十二诫 + 6 套高定世界观色板。
 - `references/art-direction-gallery.md`：风格化大图画幅规则与视觉艺术指导规范。
 - `references/perspective-engine.md` & `references/interaction-arsenal.md`：可选网页交互增强版引擎规范。

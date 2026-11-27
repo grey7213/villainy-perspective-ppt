@@ -374,21 +374,14 @@ def add_text(
 
 
 def add_chrome(slide, theme: Dict[str, str], page_num: int, total_pages: int, section_tag: str, over_dark_image: bool = False):
-    """Subtle architectural frame & corner metadata (never generic SaaS headers)."""
-    line_c = "3A404B" if over_dark_image else theme["line"]
-    muted_c = "B8B4AC" if over_dark_image else theme["muted"]
-    add_rect(slide, 0.34, 0.24, 12.65, 7.02, fill_hex=None, line_hex=line_c, line_pt=0.6)
-    add_rect(slide, 0.50, 0.37, 0.08, 0.08, fill_hex=theme["accent"])
-    add_text(slide, 0.66, 0.31, 6.0, 0.24, section_tag, size_pt=9.5, color_hex=muted_c, font_name=FONT_MONO, bold=True)
+    """Minimal gallery page number & clean section label — ZERO Skill attribution or engine watermarks."""
+    muted_c = "C6C2BA" if over_dark_image else theme["muted"]
+    add_rect(slide, 0.68, 0.38, 0.07, 0.07, fill_hex=theme["accent"])
+    add_text(slide, 0.84, 0.31, 6.2, 0.24, section_tag, size_pt=9.5, color_hex=muted_c, font_name=FONT_SANS, bold=False)
     add_text(
-        slide, 9.8, 0.31, 3.0, 0.24,
+        slide, 10.6, 0.31, 2.05, 0.24,
         f"{page_num:02d} / {total_pages:02d}",
         size_pt=9.5, color_hex=muted_c, font_name=FONT_MONO, bold=True, align=PP_ALIGN.RIGHT,
-    )
-    add_text(
-        slide, 0.50, 6.96, 7.5, 0.22,
-        f"VILLAINY PERSPECTIVE ENGINE v3.0 · NATIVE EDITABLE PPTX · {theme['label']}",
-        size_pt=8.5, color_hex=muted_c, font_name=FONT_MONO,
     )
 
 
@@ -419,13 +412,13 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     blank = prs.slide_layouts[6]
 
     spec = spec or {}
-    title_main = spec.get("title", "绝对视觉")
+    title_main = spec.get("title", "光影与秩序")
     subtitle_main = spec.get(
         "subtitle",
-        "当风格化 Midjourney 艺术资产遇上建筑级空间透视与原生平滑切换——\n2026 AI 视觉创意指导与商业化提案。",
+        "2026 风格化视觉创意与空间美术指导提案",
     )
-    author = spec.get("author", "AIGCVillainy")
-    repo_url = spec.get("repo", "github.com/grey7213/villainy-perspective-ppt")
+    author = spec.get("author", "创意视觉部")
+    footer_note = spec.get("footer_note", "2026 年度视觉创意提案 · 仅供内部评审")
 
     img_cover = pick_img(assets_dir, ["cover_aether.jpg", "cover_wide.jpg", "poster_silk.jpg"], "landscape")
     img_spread = pick_img(assets_dir, ["spread_lady.jpg", "spread_fashion.jpg", "wall_armor.jpg"], "portrait")
@@ -452,30 +445,28 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
         add_rect(s1, 0, 0, 13.333, 7.5, fill_hex="090B0E", alpha_pct=46)
         add_rect(s1, 0, 4.15, 13.333, 3.35, fill_hex="090B0E", alpha_pct=62)
 
-    add_chrome(s1, theme, 1, total, "§ 01 · AI VISUAL DIRECTION & SPATIAL PROPOSAL", over_dark_image=True)
-    add_text(s1, 0.72, 3.15, 7.8, 0.32, "STYLIZED ART DIRECTION · 2026 ANNUAL DECK", size_pt=11, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s1, 0.68, 3.55, 8.2, 1.55, title_main, size_pt=72, color_hex="F5F1EA", font_name=FONT_SERIF, bold=True, line_spacing=1.02)
-    add_text(s1, 0.72, 5.18, 7.4, 1.15, subtitle_main, size_pt=16, color_hex="D2CEC6", font_name=FONT_SANS, line_spacing=1.5)
+    add_chrome(s1, theme, 1, total, "封面 · 视觉提案", over_dark_image=True)
+    add_text(s1, 0.68, 3.55, 8.2, 1.45, title_main, size_pt=64, color_hex="F5F1EA", font_name=FONT_SERIF, bold=True, line_spacing=1.04)
+    add_text(s1, 0.72, 5.15, 7.4, 0.90, subtitle_main, size_pt=16, color_hex="D6D2CA", font_name=FONT_SANS, line_spacing=1.55)
 
-    # Floating Museum Spec Placard
-    p_card = add_rect(s1, 8.85, 4.45, 3.80, 2.20, fill_hex="0E1117", line_hex="454C59", line_pt=1.0, alpha_pct=86)
-    apply_drop_shadow(p_card, blur_pt=16, dist_pt=12, alpha_pct=64)
+    # Clean Exhibition Spec Card (No Skill/Engine Attribution)
+    p_card = add_rect(s1, 9.15, 4.78, 3.50, 1.86, fill_hex="0E1117", line_hex="3C4350", line_pt=0.8, alpha_pct=84)
+    apply_drop_shadow(p_card, blur_pt=16, dist_pt=10, alpha_pct=60)
     specs = [
-        ("CURATOR", author),
-        ("FORMAT", "16:9 NATIVE .PPTX"),
-        ("ENGINE", "OOXML 3D + MORPH"),
-        ("LICENSE", "MIT OPEN SOURCE"),
+        ("提案团队", author),
+        ("交付规格", "16:9 宽银幕"),
+        ("提案周期", "2026 Q4"),
     ]
     for i, (k, v) in enumerate(specs):
-        yy = 4.62 + i * 0.48
-        add_text(s1, 9.08, yy, 1.4, 0.30, k, size_pt=10, color_hex="8A92A0", font_name=FONT_MONO, bold=True)
+        yy = 4.98 + i * 0.52
+        add_text(s1, 9.38, yy, 1.2, 0.30, k, size_pt=10.5, color_hex="8E96A4", font_name=FONT_SANS)
         add_text(
-            s1, 10.45, yy, 2.0, 0.30, v,
-            size_pt=10.5, color_hex=theme["accent"] if i == 2 else "F5F1EA",
-            font_name=FONT_MONO if i > 0 else FONT_SANS, bold=True, align=PP_ALIGN.RIGHT,
+            s1, 10.55, yy, 1.88, 0.30, v,
+            size_pt=11, color_hex=theme["accent"] if i == 2 else "F5F1EA",
+            font_name=FONT_SANS, bold=True, align=PP_ALIGN.RIGHT,
         )
-        if i < 3:
-            add_rect(s1, 9.08, yy + 0.36, 3.36, 0.01, fill_hex="2A303B")
+        if i < 2:
+            add_rect(s1, 9.38, yy + 0.38, 3.04, 0.01, fill_hex="2A303B")
 
     # =========================================================================
     # SLIDE 2 — Asymmetric High-Fashion Editorial Spread (9:16 Portrait Bleed)
@@ -483,29 +474,29 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s2 = prs.slides.add_slide(blank)
     set_slide_bg(s2, theme["bg"])
     add_morph_transition(s2)
-    add_chrome(s2, theme, 2, total, "§ 02 · ANTI-SLOP EDITORIAL MANIFESTO")
+    add_chrome(s2, theme, 2, total, "02 · 美学原则")
 
     if img_spread:
         pic2 = s2.shapes.add_picture(fit_image_stream(img_spread, 4.75, 6.20, center=(0.5, 0.22)), Inches(0.68), Inches(0.68), Inches(4.75), Inches(6.20))
         apply_drop_shadow(pic2, blur_pt=18, dist_pt=12, alpha_pct=52)
-        add_rect(s2, 0.68, 0.68, 4.75, 6.20, fill_hex=None, line_hex=theme["line"], line_pt=1.0)
-        add_rect(s2, 0.86, 6.24, 4.39, 0.46, fill_hex="0B0D10", line_hex="3B4250", line_pt=0.75, alpha_pct=84)
-        add_text(s2, 1.00, 6.33, 4.10, 0.28, "FIG 01 · PORTRAIT BLEED · 9:16 NATIVE ASPECT", size_pt=9.5, color_hex="EAE6DE", font_name=FONT_MONO)
+        add_rect(s2, 0.68, 0.68, 4.75, 6.20, fill_hex=None, line_hex=theme["line"], line_pt=0.8)
+        add_rect(s2, 0.86, 6.26, 3.20, 0.42, fill_hex="0B0D10", line_hex="3B4250", line_pt=0.6, alpha_pct=84)
+        add_text(s2, 1.00, 6.34, 2.95, 0.26, "图 01 · 竖幅原生比例出血排版", size_pt=9.5, color_hex="EAE6DE", font_name=FONT_SANS)
 
-    add_text(s2, 5.95, 0.88, 6.6, 0.28, "VISUAL DISCIPLINE · 反 AI 味美术法则", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s2, 5.95, 1.24, 6.7, 1.35, "摆脱 AI 糖水片，\n建立作者级视觉语法", size_pt=40, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.12)
+    add_text(s2, 5.95, 0.92, 6.6, 0.28, "视觉定调", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True)
+    add_text(s2, 5.95, 1.28, 6.7, 1.30, "摆脱千篇一律，\n建立作者级视觉语法", size_pt=34, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.14)
 
     rules = [
-        ("01", "定向强光源，取代平均打亮", "拒绝塑料磨皮与无方向泛光，让 60% 暗部衬托唯一焦点，把高光留给材质边界。"),
-        ("02", "原生画幅呼吸，绝不拉伸裁切", "竖图做满高出血杂志跨页，横图做全出血电影银幕，彻底消灭丑陋圆角小盒子。"),
-        ("03", "原生 3D 透视 + 平滑切换（Morph）", "在真实可编辑 .pptx 内写入 OOXML 3D 镜头与厚度，全屏放映直出空间纵深动效。"),
+        ("01", "定向强光源，取代平均打亮", "用 60% 克制暗部衬托唯一视觉焦点，把高光留给轮廓与材质边界。"),
+        ("02", "顺应原生画幅，绝不强行裁切", "竖幅走杂志满高跨页，横幅走电影全出血银幕，彻底告别杂乱小方框。"),
+        ("03", "空间层次驱动节奏起伏", "安静页留足呼吸感，在核心拆解页通过立体分层让结构一眼读懂。"),
     ]
     for i, (num, h, desc) in enumerate(rules):
         ry = 2.95 + i * 1.28
-        add_rect(s2, 5.95, ry, 6.58, 0.015, fill_hex=theme["line"])
-        add_text(s2, 5.95, ry + 0.16, 0.72, 0.50, num, size_pt=24, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-        add_text(s2, 6.76, ry + 0.15, 5.75, 0.36, h, size_pt=19, color_hex=theme["ink"], font_name=FONT_SANS, bold=True)
-        add_text(s2, 6.76, ry + 0.56, 5.75, 0.62, desc, size_pt=13, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.45)
+        add_rect(s2, 5.95, ry, 6.58, 0.012, fill_hex=theme["line"])
+        add_text(s2, 5.95, ry + 0.16, 0.72, 0.48, num, size_pt=22, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
+        add_text(s2, 6.76, ry + 0.15, 5.75, 0.34, h, size_pt=17, color_hex=theme["ink"], font_name=FONT_SANS, bold=True)
+        add_text(s2, 6.76, ry + 0.54, 5.75, 0.62, desc, size_pt=13, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.55)
 
     # =========================================================================
     # SLIDE 3 — Composition Perspective Blueprint vs Full-Color Art Split
@@ -513,10 +504,10 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s3 = prs.slides.add_slide(blank)
     set_slide_bg(s3, theme["bg"])
     add_morph_transition(s3)
-    add_chrome(s3, theme, 3, total, "§ 03 · COMPOSITION & PERSPECTIVE ANATOMY")
+    add_chrome(s3, theme, 3, total, "03 · 构图与光影解构")
 
-    add_text(s3, 0.68, 0.72, 8.8, 0.28, "BLUEPRINT VS MASTERPIECE · 光影骨架与成图对照", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s3, 0.68, 1.04, 9.8, 0.68, "高级视觉不是玄学，是可拆解的构图与灭点秩序", size_pt=32, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
+    add_text(s3, 0.68, 0.74, 6.0, 0.28, "骨架与成图对照", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True)
+    add_text(s3, 0.68, 1.06, 9.8, 0.64, "高级视觉不是玄学，是可拆解的构图与灭点秩序", size_pt=30, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
 
     box_x, box_y, box_w, box_h = 0.68, 1.92, 11.96, 4.78
     half_w = box_w / 2.0
@@ -551,14 +542,14 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
 
     # Center Split Seam + Badge
     add_rect(s3, box_x + half_w - 0.02, box_y, 0.04, box_h, fill_hex=theme["accent"])
-    add_rect(s3, box_x + half_w - 0.68, box_y + box_h / 2 - 0.24, 1.36, 0.48, fill_hex=theme["accent"])
-    add_text(s3, box_x + half_w - 0.68, box_y + box_h / 2 - 0.16, 1.36, 0.32, "◀ SPLIT ▶", size_pt=11, color_hex=theme["accent_ink"], font_name=FONT_MONO, bold=True, align=PP_ALIGN.CENTER)
-    add_rect(s3, box_x, box_y, box_w, box_h, fill_hex=None, line_hex=theme["line"], line_pt=1.2)
+    add_rect(s3, box_x + half_w - 0.58, box_y + box_h / 2 - 0.22, 1.16, 0.44, fill_hex=theme["accent"])
+    add_text(s3, box_x + half_w - 0.58, box_y + box_h / 2 - 0.14, 1.16, 0.28, "对比", size_pt=11, color_hex=theme["accent_ink"], font_name=FONT_SANS, bold=True, align=PP_ALIGN.CENTER)
+    add_rect(s3, box_x, box_y, box_w, box_h, fill_hex=None, line_hex=theme["line"], line_pt=1.0)
 
-    add_rect(s3, box_x + 0.22, box_y + 0.22, 3.05, 0.36, fill_hex="0B0D10", line_hex="454C59", alpha_pct=84)
-    add_text(s3, box_x + 0.34, box_y + 0.27, 2.85, 0.26, "PERSPECTIVE & LIGHTING GRID", size_pt=9.5, color_hex="EAE6DE", font_name=FONT_MONO, bold=True)
-    add_rect(s3, box_x + box_w - 2.92, box_y + 0.22, 2.70, 0.36, fill_hex="0B0D10", line_hex=theme["accent"], alpha_pct=84)
-    add_text(s3, box_x + box_w - 2.84, box_y + 0.27, 2.55, 0.26, "FINAL STYLIZED ARTWORK", size_pt=9.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True, align=PP_ALIGN.RIGHT)
+    add_rect(s3, box_x + 0.22, box_y + 0.22, 2.15, 0.36, fill_hex="0B0D10", line_hex="454C59", alpha_pct=84)
+    add_text(s3, box_x + 0.34, box_y + 0.27, 1.95, 0.26, "三分线与主光骨架", size_pt=10, color_hex="EAE6DE", font_name=FONT_SANS, bold=True)
+    add_rect(s3, box_x + box_w - 2.15, box_y + 0.22, 1.93, 0.36, fill_hex="0B0D10", line_hex=theme["accent"], alpha_pct=84)
+    add_text(s3, box_x + box_w - 2.08, box_y + 0.27, 1.75, 0.26, "最终成图效果", size_pt=10, color_hex=theme["accent"], font_name=FONT_SANS, bold=True, align=PP_ALIGN.RIGHT)
 
     # =========================================================================
     # SLIDE 4 — 2D FLAT POSTER (MORPH PRE-STATE FOR 2D -> 3D PEEL!)
@@ -566,17 +557,17 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s4 = prs.slides.add_slide(blank)
     set_slide_bg(s4, theme["bg"])
     add_morph_transition(s4)
-    add_chrome(s4, theme, 4, total, "§ 04 · SIGNATURE ILLUSION (STAGE 1/2 · 2D FLAT POSTER)")
+    add_chrome(s4, theme, 4, total, "04 · 平面海报原态")
 
-    add_text(s4, 0.70, 1.18, 4.6, 0.28, "MORPH 2D → 3D · 扁平海报原态", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True, name="!!morph_kicker")
-    add_text(s4, 0.70, 1.56, 4.7, 1.40, "一张严丝合缝的\n2D 先锋视觉海报", size_pt=36, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.12, name="!!morph_heading")
+    add_text(s4, 0.70, 1.18, 4.6, 0.28, "二维平面原态", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True, name="!!morph_kicker")
+    add_text(s4, 0.70, 1.54, 4.7, 1.35, "一张严丝合缝的\n视觉主海报", size_pt=34, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.14, name="!!morph_heading")
     add_text(
-        s4, 0.70, 3.16, 4.5, 1.60,
-        "所有图层此刻完全贴合在同一个二维平面上。\n\n全屏放映（F5）时按下下一页，PowerPoint / WPS 原生「平滑切换（Morph）」将把右侧海报瞬间折入 3D 透视空间并剥离四层立体厚度。",
-        size_pt=14, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.6, name="!!morph_desc",
+        s4, 0.70, 3.08, 4.4, 1.45,
+        "画作、暗角、网格与标题四重视觉元素此刻收束在同一平面内，保持极致克制的呼吸感。",
+        size_pt=13.5, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.6, name="!!morph_desc",
     )
-    add_rect(s4, 0.70, 5.10, 3.45, 0.56, fill_hex=theme["accent"], name="!!morph_cta")
-    add_text(s4, 0.70, 5.22, 3.45, 0.34, "按 [→] 触发原生 3D 透视剥离 ▸", size_pt=12.5, color_hex=theme["accent_ink"], font_name=FONT_SANS, bold=True, align=PP_ALIGN.CENTER, name="!!morph_cta_txt")
+    add_rect(s4, 0.70, 4.88, 3.10, 0.52, fill_hex=theme["accent"], name="!!morph_cta")
+    add_text(s4, 0.70, 4.99, 3.10, 0.32, "翻至下一页展开空间分层 ▸", size_pt=12, color_hex=theme["accent_ink"], font_name=FONT_SANS, bold=True, align=PP_ALIGN.CENTER, name="!!morph_cta_txt")
 
     # Right: Stacked 2D Flat Poster Layers (EXACT !! names matched on Slide 5!)
     px, py, pw, ph = 5.95, 1.05, 6.45, 5.45
@@ -587,7 +578,7 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
 
     p2 = add_rect(s4, px, py + ph - 1.10, pw, 1.10, fill_hex="0C0E12", line_hex="3F4756", line_pt=0.8, alpha_pct=78, name="!!poster_swatch")
     p3 = add_rect(s4, px + 0.16, py + 0.16, pw - 0.32, ph - 0.32, fill_hex=None, line_hex="E6E2DA", line_pt=1.0, name="!!poster_grid")
-    p4 = add_text(s4, px + 0.34, py + ph - 1.06, 4.8, 0.96, "破界 · FORM", size_pt=48, color_hex="F5F1EA", font_name=FONT_SERIF, bold=True, name="!!poster_title")
+    p4 = add_text(s4, px + 0.34, py + ph - 1.04, 4.6, 0.92, "破界", size_pt=46, color_hex="F5F1EA", font_name=FONT_SERIF, bold=True, name="!!poster_title")
 
     # =========================================================================
     # SLIDE 5 — SIGNATURE CLIMAX: NATIVE OOXML 3D PERSPECTIVE 4-LAYER PEEL!
@@ -595,26 +586,26 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s5 = prs.slides.add_slide(blank)
     set_slide_bg(s5, theme["bg"])
     add_morph_transition(s5, speed="med")
-    add_chrome(s5, theme, 5, total, "§ 05 · SIGNATURE ILLUSION (STAGE 2/2 · NATIVE 3D PERSPECTIVE PEEL)")
+    add_chrome(s5, theme, 5, total, "05 · 空间透视四层解构")
 
-    add_text(s5, 0.70, 0.96, 4.6, 0.28, "OOXML <a:scene3d> + <a:sp3d> · 真 3D 空间剥离", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True, name="!!morph_kicker")
-    add_text(s5, 0.70, 1.32, 4.6, 1.35, "四层立体剥离，\n且每一层都可双击编辑", size_pt=34, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.14, name="!!morph_heading")
+    add_text(s5, 0.70, 0.96, 4.6, 0.28, "空间分层解构", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True, name="!!morph_kicker")
+    add_text(s5, 0.70, 1.32, 4.6, 1.30, "四层立体剥离，\n层次一眼分明", size_pt=34, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.14, name="!!morph_heading")
     add_text(
-        s5, 0.70, 2.82, 4.3, 0.90,
-        "非截屏死图——右侧四块带 14pt 实体厚度的 3D 透视板材均为原生 PowerPoint / WPS 对象。",
-        size_pt=13.5, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.55, name="!!morph_desc",
+        s5, 0.70, 2.78, 4.3, 0.85,
+        "将平面视觉拆解为画作、氛围、网格与排版四重独立空间，每一层均可按需独立微调。",
+        size_pt=13, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.55, name="!!morph_desc",
     )
 
     layer_notes = [
-        ("L04 · 巨型排版层", "Noto Serif SC 粗衬线浮动主标"),
-        ("L03 · 建筑网格层", "瑞士标尺框线与光学构图基准"),
-        ("L02 · 色谱暗角层", "压暗底噪并锁定主视觉色卡"),
-        ("L01 · MJ 原图实板", "1600px 零拉伸艺术底图 + 3D 厚度"),
+        ("04 · 标题排版层", "高对比粗衬线视觉锚点"),
+        ("03 · 构图网格层", "留白安全区与对齐基准"),
+        ("02 · 光影暗角层", "压暗底噪，提升文字对比"),
+        ("01 · 视觉底图层", "零拉伸高解析主画幅"),
     ]
     for i, (lt, ld) in enumerate(layer_notes):
         ly = 3.92 + i * 0.72
         add_rect(s5, 0.70, ly, 4.10, 0.58, fill_hex=theme["surface"], line_hex=theme["accent"] if i == 0 else theme["line"], line_pt=0.9)
-        add_text(s5, 0.86, ly + 0.06, 3.80, 0.24, lt, size_pt=11, color_hex=theme["accent"] if i == 0 else theme["ink"], font_name=FONT_MONO, bold=True)
+        add_text(s5, 0.86, ly + 0.06, 3.80, 0.24, lt, size_pt=11, color_hex=theme["accent"] if i == 0 else theme["ink"], font_name=FONT_SANS, bold=True)
         add_text(s5, 0.86, ly + 0.30, 3.80, 0.22, ld, size_pt=10.5, color_hex=theme["ink2"], font_name=FONT_SANS)
 
     # Right: THE SAME 4 !!-named objects tilted in TRUE OOXML 3D PERSPECTIVE + Diagonal Z-Stack Separation!
@@ -635,7 +626,7 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     e4_box = add_rect(s5, bx + 1.86, by - 1.56, bw, bh, fill_hex=theme["elevated"], line_hex=theme["accent"], line_pt=2.0, alpha_pct=88)
     apply_drop_shadow(e4_box, blur_pt=20, dist_pt=14, alpha_pct=62)
     apply_3d_perspective(e4_box, lat_deg=24, lon_deg=332, rev_deg=8, fov_deg=50, extrusion_pt=12, edge_hex=theme["accent"])
-    e4_txt = add_text(s5, bx + 2.18, by - 0.45, 4.60, 1.15, "破界 · FORM", size_pt=48, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, name="!!poster_title")
+    e4_txt = add_text(s5, bx + 2.18, by - 0.45, 4.60, 1.15, "破界", size_pt=46, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, name="!!poster_title")
     apply_3d_perspective(e4_txt, lat_deg=24, lon_deg=332, rev_deg=8, fov_deg=50, extrusion_pt=0, edge_hex=theme["edge"])
 
     # =========================================================================
@@ -644,25 +635,25 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s6 = prs.slides.add_slide(blank)
     set_slide_bg(s6, theme["bg"])
     add_morph_transition(s6)
-    add_chrome(s6, theme, 6, total, "§ 06 · 3D SPATIAL MUSEUM GALLERY WALL")
+    add_chrome(s6, theme, 6, total, "06 · 空间画廊展陈")
 
-    add_text(s6, 0.68, 0.72, 9.0, 0.28, "CURATED STYLE UNIVERSE · 3D 透视展厅画廊墙", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s6, 0.68, 1.04, 10.5, 0.64, "多风格资产错落展陈，一眼建立美术馆级辨识度", size_pt=32, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
+    add_text(s6, 0.68, 0.74, 6.0, 0.28, "风格矩阵", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True)
+    add_text(s6, 0.68, 1.06, 10.5, 0.64, "多风格资产错落展陈，一眼建立美术馆级辨识度", size_pt=30, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
 
     gallery_specs = [
-        (img_g1, 0.72, 2.02, 3.65, 2.35, 10, 344, 2, "01 · 东方 3D 电影国风", "perspectiveContrastingLeftFacing"),
+        (img_g1, 0.72, 2.02, 3.65, 2.35, 10, 344, 2, "01 · 东方电影国风", "perspectiveContrastingLeftFacing"),
         (img_g2, 4.62, 1.92, 2.60, 4.30, 8, 352, 0, "02 · 战甲冷调人像", "perspectiveRelaxedModerately"),
         (img_g3, 7.46, 2.02, 5.15, 2.40, 10, 16, 358, "03 · 空灵白纱宽幅", "perspectiveContrastingRightFacing"),
         (img_g4, 0.72, 4.58, 3.65, 2.05, 8, 346, 1, "04 · 细节微距氛围", "perspectiveContrastingLeftFacing"),
-        (img_sheet1, 7.46, 4.62, 5.15, 2.00, 8, 14, 359, "05 · 三视图美术资产", "perspectiveContrastingRightFacing"),
+        (img_sheet1, 7.46, 4.62, 5.15, 2.00, 8, 14, 359, "05 · 三视图角色资产", "perspectiveContrastingRightFacing"),
     ]
     for img_p, gx, gy, gw, gh, lat, lon, rev, cap, cam in gallery_specs:
         if img_p:
             pic = s6.shapes.add_picture(fit_image_stream(img_p, gw, gh, center=(0.5, 0.26)), Inches(gx), Inches(gy), Inches(gw), Inches(gh))
             apply_drop_shadow(pic, blur_pt=16, dist_pt=10, alpha_pct=58)
             apply_3d_perspective(pic, lat_deg=lat, lon_deg=lon, rev_deg=rev, fov_deg=44, extrusion_pt=11, edge_hex=theme["edge"], camera_preset=cam)
-        add_rect(s6, gx + 0.14, gy + gh - 0.38, 2.45, 0.30, fill_hex="0B0D10", line_hex="444C5A", alpha_pct=84)
-        add_text(s6, gx + 0.22, gy + gh - 0.35, 2.30, 0.24, cap, size_pt=9.5, color_hex="F3EFE8", font_name=FONT_MONO, bold=True)
+        add_rect(s6, gx + 0.14, gy + gh - 0.38, 2.35, 0.30, fill_hex="0B0D10", line_hex="444C5A", alpha_pct=84)
+        add_text(s6, gx + 0.22, gy + gh - 0.35, 2.20, 0.24, cap, size_pt=9.5, color_hex="F3EFE8", font_name=FONT_SANS, bold=True)
 
     # =========================================================================
     # SLIDE 7 — ASSET PIPELINE & COMMERCIAL GROWTH PROOF
@@ -670,24 +661,24 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s7 = prs.slides.add_slide(blank)
     set_slide_bg(s7, theme["bg"])
     add_morph_transition(s7)
-    add_chrome(s7, theme, 7, total, "§ 07 · VISUAL ASSET PIPELINE & COMMERCIAL ROI")
+    add_chrome(s7, theme, 7, total, "07 · 商业验证与资产沉淀")
 
-    add_text(s7, 0.68, 0.78, 5.8, 0.28, "FROM AESTHETICS TO REACH · 视觉护城河实测", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s7, 0.68, 1.12, 5.8, 1.15, "审美不是炫技，\n是最高杠杆的增长引擎", size_pt=34, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.14)
-    add_text(s7, 0.68, 2.48, 5.5, 1.35, "123.1W", size_pt=82, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s7, 0.68, 3.86, 5.4, 0.90, "单条高辨识度内容自然触达峰值，转发点赞比逼近 1:1，彻底脱离“纯流量买量”内卷。", size_pt=14, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.55)
+    add_text(s7, 0.68, 0.78, 5.8, 0.28, "视觉增长实测", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True)
+    add_text(s7, 0.68, 1.12, 5.8, 1.15, "审美不是炫技，\n是最高杠杆的增长引擎", size_pt=32, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True, line_spacing=1.14)
+    add_text(s7, 0.68, 2.44, 5.5, 1.32, "123.1W", size_pt=78, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
+    add_text(s7, 0.68, 3.82, 5.4, 0.90, "单条高辨识度内容自然触达峰值，转发点赞比逼近 1:1，彻底脱离纯买量内卷。", size_pt=13.5, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.55)
 
     kpis = [
-        ("60×", "交付提速", "从通宵手搓排版到 Skill 一键直出原生 PPTX"),
-        ("100%", "可编辑率", "原生文字 / 矢量 / 3D 图层，WPS 与 PPT 通用"),
-        ("0 元", "边际成本", "零付费模板订阅，开源社区持续复用迭代"),
+        ("60×", "交付提速", "高定版式与角色设定流水线化复用"),
+        ("100%", "可编辑率", "文字、图形与图层全量支持自由二次精修"),
+        ("4 类", "风格母题", "国风电影 / 战甲人像 / 空灵白纱 / 三视图"),
     ]
     for i, (kv, kt, kd) in enumerate(kpis):
-        ky = 4.92 + i * 0.66
+        ky = 4.90 + i * 0.66
         add_rect(s7, 0.68, ky, 5.35, 0.54, fill_hex=theme["surface"], line_hex=theme["line"], line_pt=0.8)
-        add_text(s7, 0.84, ky + 0.09, 1.10, 0.36, kv, size_pt=18, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-        add_text(s7, 2.02, ky + 0.08, 1.30, 0.34, kt, size_pt=13, color_hex=theme["ink"], font_name=FONT_SANS, bold=True)
-        add_text(s7, 3.30, ky + 0.12, 2.65, 0.32, kd, size_pt=10.5, color_hex=theme["ink2"], font_name=FONT_SANS)
+        add_text(s7, 0.84, ky + 0.09, 1.10, 0.36, kv, size_pt=17, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
+        add_text(s7, 2.02, ky + 0.09, 1.25, 0.34, kt, size_pt=12.5, color_hex=theme["ink"], font_name=FONT_SANS, bold=True)
+        add_text(s7, 3.28, ky + 0.12, 2.65, 0.32, kd, size_pt=10.5, color_hex=theme["ink2"], font_name=FONT_SANS)
 
     # Right: Two Industrial Character Reference Sheets with Subtle 3D Lift
     if img_sheet1:
@@ -705,11 +696,19 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     s8 = prs.slides.add_slide(blank)
     set_slide_bg(s8, theme["bg"])
     add_morph_transition(s8)
-    add_chrome(s8, theme, 8, total, "§ 08 · SIX OKLCH ANTI-SLOP WORLD PALETTES")
+    add_chrome(s8, theme, 8, total, "08 · 色彩与材质体系")
 
-    add_text(s8, 0.68, 0.72, 8.8, 0.28, "DESIGN TOKEN LIBRARY · 六套非默认建筑画册色板", size_pt=10.5, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s8, 0.68, 1.04, 10.6, 0.64, "一行参数切换整套 PPT 世界观，永远告别紫蓝默认风", size_pt=32, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
+    add_text(s8, 0.68, 0.74, 6.0, 0.28, "视觉色彩规范", size_pt=11, color_hex=theme["accent"], font_name=FONT_SANS, bold=True)
+    add_text(s8, 0.68, 1.06, 10.6, 0.64, "六套克制配色方案，适配不同叙事语境", size_pt=30, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
 
+    palette_notes = {
+        "gallery-obsidian": "深底暖光高对比 · 适用电影感与科技提案",
+        "swiss-concrete": "纸墨高反差 · 适用商业策略与学术答辩",
+        "blueprint-studio": "工程测绘蓝 · 适用架构拆解与产品规划",
+        "editorial-vermilion": "东方生宣朱砂 · 适用文化与品牌画册",
+        "brutalist-signal": "工业碳黑信号黄 · 适用先锋创意发布",
+        "atelier-sage": "哑光灰绿 · 适用工业设计与生活方式",
+    }
     theme_keys = list(THEMES.keys())
     for idx, tk in enumerate(theme_keys):
         t = THEMES[tk]
@@ -723,10 +722,9 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
         apply_drop_shadow(card, blur_pt=12, dist_pt=8, alpha_pct=42)
         for ci, chex in enumerate((t["bg"], t["elevated"], t["accent"])):
             add_rect(s8, cx + 0.22 + ci * 1.15, cy + 0.22, 1.04, 0.44, fill_hex=chex, line_hex=theme["line"], line_pt=0.6)
-        name_cn, name_en = t["label"].split(" / ")
-        add_text(s8, cx + 0.22, cy + 0.82, cw - 0.44, 0.42, name_cn, size_pt=20, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
-        add_text(s8, cx + 0.22, cy + 1.28, cw - 0.44, 0.34, f"--theme {tk}", size_pt=11, color_hex=theme["accent"] if is_cur else theme["ink2"], font_name=FONT_MONO, bold=is_cur)
-        add_text(s8, cx + 0.22, cy + 1.66, cw - 0.44, 0.32, f"BG #{t['bg']} · ACCENT #{t['accent']}", size_pt=9.5, color_hex=theme["muted"], font_name=FONT_MONO)
+        name_cn, _ = t["label"].split(" / ")
+        add_text(s8, cx + 0.22, cy + 0.84, cw - 0.44, 0.40, name_cn, size_pt=19, color_hex=theme["ink"], font_name=FONT_SERIF, bold=True)
+        add_text(s8, cx + 0.22, cy + 1.30, cw - 0.44, 0.56, palette_notes[tk], size_pt=11.5, color_hex=theme["ink2"], font_name=FONT_SANS, line_spacing=1.45)
 
     # =========================================================================
     # SLIDE 9 — FULL-BLEED CINEMATIC FINALE
@@ -738,11 +736,10 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
         s9.shapes.add_picture(fit_image_stream(img_finale, 13.333, 7.5, center=(0.55, 0.3)), Inches(0), Inches(0), Inches(13.333), Inches(7.5))
         add_rect(s9, 0, 0, 13.333, 7.5, fill_hex="090B0E", alpha_pct=56)
 
-    add_chrome(s9, theme, 9, total, "§ 09 · OPEN SOURCE DESIGN SKILL · MIT LICENSE", over_dark_image=True)
-    add_text(s9, 0.76, 2.05, 8.2, 0.32, "NATIVE EDITABLE PPTX · READY FOR DOUBAO WORK & WPS", size_pt=11, color_hex=theme["accent"], font_name=FONT_MONO, bold=True)
-    add_text(s9, 0.72, 2.48, 9.8, 1.90, "把绝对审美，\n变成人人可编辑的 PPT 技能", size_pt=56, color_hex="F5F1EA", font_name=FONT_SERIF, bold=True, line_spacing=1.12)
-    add_rect(s9, 0.76, 4.78, 6.20, 0.62, fill_hex="0D1016", line_hex=theme["accent"], line_pt=1.2, alpha_pct=88)
-    add_text(s9, 0.96, 4.92, 5.80, 0.36, f"{repo_url}  ·  by {author}", size_pt=13, color_hex="F5F1EA", font_name=FONT_MONO, bold=True)
+    add_chrome(s9, theme, 9, total, "09 · 终章致谢", over_dark_image=True)
+    add_text(s9, 0.72, 2.48, 9.8, 1.85, "让每一次表达，\n都拥有值得停留的视觉秩序", size_pt=52, color_hex="F5F1EA", font_name=FONT_SERIF, bold=True, line_spacing=1.14)
+    add_rect(s9, 0.76, 4.78, 5.40, 0.56, fill_hex="0D1016", line_hex=theme["accent"], line_pt=1.0, alpha_pct=86)
+    add_text(s9, 0.96, 4.91, 5.00, 0.34, footer_note, size_pt=12.5, color_hex="EAE6DE", font_name=FONT_SANS)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))
