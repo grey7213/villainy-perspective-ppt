@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>同一棵树</title>
+<!--
+  Motif-morph deck, web version. Source file: images are relative paths, fonts fall back to the
+  locally installed Noto. Build the self-contained copy with scripts/inline_html.py.
+  Same 1920x1080 numbers as build_pptx.py --mode motif. Rules: references/motif-morph-deck.md
+-->
+<style>
+  @font-face { font-family: "Deck Serif"; src: url("font:noto-serif-sc") format("woff2"), local("Noto Serif SC"), local("Noto Serif SC Black"); font-weight: 200 900; font-display: block; }
+  @font-face { font-family: "Deck Sans"; src: url("font:noto-sans-sc") format("woff2"), local("Noto Sans SC"); font-weight: 100 900; font-display: block; }
+  :root {
+    /* one image series, each url written once so the inliner embeds each file once */
+    --v1: url("../assets/four-seasons/v1.jpg");
+    --v2: url("../assets/four-seasons/v2.jpg");
+    --v3: url("../assets/four-seasons/v3.jpg");
+    --v4: url("../assets/four-seasons/v4.jpg");
+    --v5: url("../assets/four-seasons/v5.jpg");
+    --frame: #0C0E12;
+    --ink: #F7F3EC;
+    --ink2: rgba(247, 243, 236, 0.82);
+  }
+  html, body { margin: 0; height: 100%; background: var(--frame); overflow: hidden; }
+  #scaler { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 50% 50%; }
+  #deck { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--frame); color: var(--ink);
+          font-family: "Deck Sans", "Noto Sans SC", sans-serif; -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; }
+  .photo { background-size: cover; background-position: 50% 50%; }
+
+  /* ---------- the motif: one ring = shadow + image + two bevel edges, all driven by 6 numbers ---------- */
+  .ring { position: absolute; inset: 0; --cx: 960; --cy: 540; --r0: 0; --r1: 0; --a: 0; --s: 0; }
+  .ring > div { position: absolute; inset: 0; }
+  .ring .img {
+    background-image: var(--img); background-size: cover; background-position: 50% 50%;
+    -webkit-mask-image:
+      radial-gradient(circle at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+        transparent calc(var(--r0) * 1px), #000 calc(var(--r0) * 1px + 0.6px),
+        #000 calc(var(--r1) * 1px - 0.6px), transparent calc(var(--r1) * 1px)),
+      conic-gradient(from calc(var(--a) * 1deg) at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+        #000 calc(var(--s) * 1deg), transparent calc(var(--s) * 1deg + 0.4deg));
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  /* soft directional shadow: same annulus, centre pushed down-right, feathered */
+  .ring .shade {
+    background: rgba(2, 6, 14, 0.5);
+    -webkit-mask-image:
+      radial-gradient(circle at calc(var(--cx) * 1px + 9px) calc(var(--cy) * 1px + 13px),
+        transparent calc(var(--r0) * 1px - 10px), #000 calc(var(--r0) * 1px + 8px),
+        #000 calc(var(--r1) * 1px - 8px), transparent calc(var(--r1) * 1px + 16px)),
+      conic-gradient(from calc(var(--a) * 1deg) at calc(var(--cx) * 1px + 9px) calc(var(--cy) * 1px + 13px),
+        #000 calc(var(--s) * 1deg), transparent calc(var(--s) * 1deg + 0.4deg));
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  /* bevel: a 3px band on each rim, lit from the top-left (light side 315deg, dark side 135deg) */
+  .ring .edge-o, .ring .edge-i { -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .ring .edge-o {
+    background: conic-gradient(from -45deg at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+      rgba(255, 250, 238, 0.95), rgba(255, 250, 238, 0.15) 30%, rgba(0, 0, 0, 0.45) 50%, rgba(255, 250, 238, 0.15) 70%, rgba(255, 250, 238, 0.95));
+    -webkit-mask-image:
+      radial-gradient(circle at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+        transparent calc(var(--r1) * 1px - 3.6px), #000 calc(var(--r1) * 1px - 3px), #000 calc(var(--r1) * 1px - 0.6px), transparent calc(var(--r1) * 1px)),
+      conic-gradient(from calc(var(--a) * 1deg) at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+        #000 calc(var(--s) * 1deg), transparent calc(var(--s) * 1deg + 0.4deg));
+  }
+  .ring .edge-i {
+    background: conic-gradient(from 135deg at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+      rgba(255, 250, 238, 0.9), rgba(255, 250, 238, 0.12) 30%, rgba(0, 0, 0, 0.5) 50%, rgba(255, 250, 238, 0.12) 70%, rgba(255, 250, 238, 0.9));
+    -webkit-mask-image:
+      radial-gradient(circle at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+        transparent calc(var(--r0) * 1px), #000 calc(var(--r0) * 1px + 0.6px), #000 calc(var(--r0) * 1px + 3px), transparent calc(var(--r0) * 1px + 3.6px)),
+      conic-gradient(from calc(var(--a) * 1deg) at calc(var(--cx) * 1px) calc(var(--cy) * 1px),
+        #000 calc(var(--s) * 1deg), transparent calc(var(--s) * 1deg + 0.4deg));
+  }
+
+  /* ---------- type ---------- */
+  .serif { font-family: "Deck Serif", "Noto Serif SC", serif; font-weight: 900; }
+  .num { font-family: "JetBrains Mono", Consolas, "SFMono-Regular", monospace; font-variant-numeric: tabular-nums; }
+  .page { position: absolute; inset: 0; pointer-events: none; }
+  .page > * { position: absolute; white-space: nowrap; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.38); }
+  #cover-title { left: 530px; top: 312px; width: 140px; height: 456px; writing-mode: vertical-rl; text-orientation: upright;
+                 font-size: 108px; line-height: 140px; letter-spacing: 0; text-align: center; }
+  #cover-sub { left: 1120px; top: 650px; font-size: 48px; line-height: 1.25; }
+  #cover-note { left: 1122px; top: 740px; font-size: 24px; letter-spacing: 0.16em; color: var(--ink2); }
+  #toc-h { left: 190px; top: 238px; font-size: 88px; line-height: 1; letter-spacing: 0.08em; }
+  .toc-row { left: 190px; font-size: 40px; line-height: 60px; }
+  .toc-row .num { display: inline-block; width: 90px; font-size: 26px; color: var(--ink2); }
+  .kicker { left: 190px; top: 330px; font-size: 26px; letter-spacing: 0.3em; color: var(--ink2); }
+  .title { left: 184px; top: 380px; font-size: 160px; line-height: 1; letter-spacing: 0.04em; }
+  .line { left: 190px; top: 590px; font-size: 32px; letter-spacing: 0.08em; }
+  #teaser-title { left: 702px; }
+  #teaser-title .cut { display: inline-block; overflow: hidden; vertical-align: top; width: 84px; }
+  #teaser-title .cut span { display: inline-block; }
+
+  /* ---------- finish: tint for legibility, vignette, stamp frame, page number ---------- */
+  #tint { background: linear-gradient(90deg, rgba(4, 8, 16, 0.58) 0%, rgba(4, 8, 16, 0.26) 26%, rgba(4, 8, 16, 0) 60%); }
+  #vignette { background: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.46) 100%);
+              box-shadow: inset 0 0 120px rgba(0, 0, 0, 0.35); }
+  #frame { position: absolute; inset: 0; }
+  #pgn { position: absolute; right: 100px; bottom: 60px; font-size: 20px; letter-spacing: 0.2em; color: rgba(233, 228, 218, 0.9); }
+  #hint { position: fixed; left: 50%; bottom: 10px; transform: translateX(-50%); font: 12px/1 Consolas, monospace;
+          color: rgba(255, 255, 255, 0.32); letter-spacing: 0.2em; }
+</style>
+</head>
+<body>
+<div id="scaler"><div id="deck">
+  <div class="layer photo" style="background-image: var(--v1)"></div>
+  <!-- rings in z-order: a later variant always sits above the earlier ones -->
+  <div class="ring" id="R1" style="--img: var(--v1)"><div class="shade"></div><div class="img"></div><div class="edge-o"></div><div class="edge-i"></div></div>
+  <div class="ring" id="R2" style="--img: var(--v2)"><div class="shade"></div><div class="img"></div><div class="edge-o"></div><div class="edge-i"></div></div>
+  <div class="ring" id="R3" style="--img: var(--v3)"><div class="shade"></div><div class="img"></div><div class="edge-o"></div><div class="edge-i"></div></div>
+  <div class="ring" id="R4" style="--img: var(--v4)"><div class="shade"></div><div class="img"></div><div class="edge-o"></div><div class="edge-i"></div></div>
+  <div class="ring" id="R5" style="--img: var(--v5)"><div class="shade"></div><div class="img"></div><div class="edge-o"></div><div class="edge-i"></div></div>
+  <div class="layer" id="tint"></div>
+  <div class="layer" id="vignette"></div>
+
+  <div class="page" data-page="0">
+    <div id="cover-title" class="serif" data-d="0">同一棵树</div>
+    <div id="cover-sub" class="serif" data-d="0.08">一组图，五种时辰</div>
+    <div id="cover-note" data-d="0.16">年度视觉提案 · 主视觉系列</div>
+  </div>
+  <div class="page" data-page="1">
+    <div id="toc-h" class="serif" data-d="0">目录</div>
+    <div class="toc-row serif" style="top: 400px" data-d="0.04"><span class="num">01</span>晨曦</div>
+    <div class="toc-row serif" style="top: 474px" data-d="0.08"><span class="num">02</span>长夏</div>
+    <div class="toc-row serif" style="top: 548px" data-d="0.12"><span class="num">03</span>霜降</div>
+    <div class="toc-row serif" style="top: 622px" data-d="0.16"><span class="num">04</span>小雪</div>
+    <div class="toc-row serif" style="top: 696px" data-d="0.20"><span class="num">05</span>星河</div>
+  </div>
+  <div class="page" data-page="2">
+    <div class="kicker num" data-d="0">02</div><div class="title serif" data-d="0.06">长夏</div><div class="line" data-d="0.12">叶子最密的时候</div>
+  </div>
+  <div class="page" data-page="3">
+    <div class="kicker num" data-d="0">03</div><div class="title serif" data-d="0.06">霜降</div><div class="line" data-d="0.12">逆光里的一树金色</div>
+  </div>
+  <div class="page" data-page="4">
+    <div class="kicker num" data-d="0">04</div><div class="title serif" data-d="0.06">小雪</div><div class="line" data-d="0.12">留白最多的一页</div>
+  </div>
+  <div class="page" data-page="5">
+    <div class="kicker num" data-d="0">05</div>
+    <div class="title serif" id="teaser-title" data-d="0.06">星<span class="cut"><span>河</span></span></div>
+  </div>
+
+  <svg id="frame" viewBox="0 0 1920 1080"><path id="frame-p" fill="#0C0E12" fill-rule="evenodd" d="" /></svg>
+  <div id="pgn" class="num">01 / 06</div>
+</div></div>
+<div id="hint">← → 翻页</div>
+
+<script>
+(function () {
+  // ---------- stamp frame: outer rectangle + inner edge; each semicircle bites into the picture ----------
+  function stampFramePath(W, H, inset, R, step) {
+    var x0 = inset, y0 = inset, x1 = W - inset, y1 = H - inset;
+    var nx = Math.round((x1 - x0) / step), ny = Math.round((y1 - y0) / step);
+    var sx = (x1 - x0) / nx, sy = (y1 - y0) / ny, i, p = "M" + x0 + " " + y0;
+    for (i = 0; i < nx; i++) p += "H" + (x0 + sx * (i + 0.5) - R) + "A" + R + " " + R + " 0 0 0 " + (x0 + sx * (i + 0.5) + R) + " " + y0;
+    p += "H" + x1;
+    for (i = 0; i < ny; i++) p += "V" + (y0 + sy * (i + 0.5) - R) + "A" + R + " " + R + " 0 0 0 " + x1 + " " + (y0 + sy * (i + 0.5) + R);
+    p += "V" + y1;
+    for (i = nx - 1; i >= 0; i--) p += "H" + (x0 + sx * (i + 0.5) + R) + "A" + R + " " + R + " 0 0 0 " + (x0 + sx * (i + 0.5) - R) + " " + y1;
+    p += "H" + x0;
+    for (i = ny - 1; i >= 0; i--) p += "V" + (y0 + sy * (i + 0.5) + R) + "A" + R + " " + R + " 0 0 0 " + x0 + " " + (y0 + sy * (i + 0.5) - R);
+    return "M0 0H" + W + "V" + H + "H0Z" + p + "Z";
+  }
+  document.getElementById("frame-p").setAttribute("d", stampFramePath(1920, 1080, 46, 11, 32));
+
+  // ---------- deck states: one entry per slide, every ring listed on every slide ----------
+  // cx cy = centre, r0 r1 = inner / outer radius, a = start angle (0 = 12 o'clock, clockwise), s = sweep,
+  // d = delay as a fraction of the transition into this slide. s = 0 hides a ring (it opens / closes in place).
+  var C = [600, 540], W0 = [1300, 540], FULL = 2300;
+  function ring(c, r0, r1, a, s, d) { return { cx: c[0], cy: c[1], r0: r0, r1: r1, a: a, s: s, d: d || 0 }; }
+  function wedge(i, s, d) { return ring(W0, 150, 420, i * 72 + 1, s, d); }   // contents wheel, 5 sectors
+  var SL_R = [2100, 540], SL_B = [960, 1250], SL_T = [1240, -200];           // where the next variant peeks in
+  var S = [
+    { // 01 cover: variants 2-4 as concentric rings around the vertical title
+      R1: wedge(0, 0), R2: ring(C, 240, 312, -40, 300), R3: ring(C, 322, 394, 110, 250), R4: ring(C, 404, 476, 250, 210), R5: wedge(4, 0) },
+    { // 02 contents: the rings regroup into the colour wheel
+      R1: wedge(0, 70, 0.20), R2: wedge(1, 70, 0), R3: wedge(2, 70, 0.05), R4: wedge(3, 70, 0.10), R5: wedge(4, 70, 0.25) },
+    { // 03 chapter: variant 2's sector opens into the full frame; variant 3 peeks in at the right edge
+      R1: wedge(0, 0), R2: ring(W0, 0, FULL, 73 - 145, 360), R3: ring(SL_R, 430, 560, 200, 120, 0.45),
+      R4: wedge(3, 0), R5: wedge(4, 0) },
+    { // 04 chapter: the right-edge arc sweeps to full; variant 4 peeks in from the bottom
+      R1: wedge(0, 0), R2: ring(W0, 0, FULL, -72, 360), R3: ring(SL_R, 0, FULL, 80, 360), R4: ring(SL_B, 360, 470, 300, 110, 0.45),
+      R5: ring(SL_T, 380, 480, 180, 0) },
+    { // 05 chapter: bottom arc sweeps to full; variant 5 peeks in from the top
+      R1: wedge(0, 0), R2: ring(W0, 0, FULL, -72, 360), R3: ring(SL_R, 0, FULL, 80, 360), R4: ring(SL_B, 0, FULL, 175, 360),
+      R5: ring(SL_T, 380, 480, 125, 110, 0.45) },
+    { // 06 teaser: the last variant sweeps over only the left half; the title is cut mid-character
+      R1: wedge(0, 0), R2: ring(W0, 0, FULL, -72, 360), R3: ring(SL_R, 0, FULL, 80, 360), R4: ring(SL_B, 0, FULL, 175, 360),
+      R5: ring([960, 540], 0, 1110, 180, 180) }
+  ];
+  var N = S.length, KEYS = ["cx", "cy", "r0", "r1", "a", "s"];
+  var rings = {}; ["R1", "R2", "R3", "R4", "R5"].forEach(function (id) { rings[id] = document.getElementById(id); });
+  var pages = [].slice.call(document.querySelectorAll(".page"));
+  var tint = document.getElementById("tint"), pgn = document.getElementById("pgn");
+  var TINT = [0, 1, 1, 1, 1, 0];
+
+  function clamp(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  function inOut(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }   // power3.inOut
+  function out(t) { return 1 - Math.pow(1 - t, 3); }                                       // power3.out
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  // Pure function of position: 2.5 = halfway from slide 3 to slide 4 (0-based 2 -> 3).
+  // Deterministic, so screenshots, seek-based renderers (HyperFrames) and back-stepping all agree.
+  function render(pos) {
+    pos = Math.max(0, Math.min(N - 1, pos));
+    var i = Math.min(Math.floor(pos), N - 2), t = pos - i;
+    for (var id in rings) {
+      var A = S[i][id], B = S[i + 1][id], d = B.d || 0, e = inOut(clamp((t - d) / (1 - d)));
+      // hidden rings don't travel: open / close in place around the middle of the visible arc
+      if (A.s === 0 && B.s > 0) A = Object.assign({}, B, { s: 0, a: B.a + B.s / 2 });
+      else if (B.s === 0 && A.s > 0) B = Object.assign({}, A, { s: 0, a: A.a + A.s / 2 });
+      var st = rings[id].style;
+      for (var k = 0; k < KEYS.length; k++) st.setProperty("--" + KEYS[k], lerp(A[KEYS[k]], B[KEYS[k]], e).toFixed(2));
+      st.visibility = lerp(A.s, B.s, e) > 0.6 ? "visible" : "hidden";   // a near-zero sweep would still draw a hairline
+    }
+    tint.style.opacity = lerp(TINT[i], TINT[i + 1], inOut(t)).toFixed(3);
+    pages.forEach(function (pg, k) {
+      var v;                                     // 0 hidden .. 1 fully in
+      if (k === i) v = 1 - clamp(t / 0.22);       // leaving page fades quickly
+      else if (k === i + 1) v = t;                // arriving page enters in the second half
+      else v = 0;
+      pg.style.visibility = v > 0 ? "visible" : "hidden";
+      [].forEach.call(pg.children, function (el) {
+        var dd = parseFloat(el.dataset.d || 0);
+        var p = k === i ? v : out(clamp((v - 0.55 - dd) / 0.35));
+        el.style.opacity = p.toFixed(3);
+        el.style.transform = k === i ? "" : "translateY(" + ((1 - p) * 24).toFixed(1) + "px)";
+      });
+    });
+    var cut = document.querySelector("#teaser-title .cut");
+    cut.style.width = (84 * out(clamp((pos - (N - 2) - 0.75) / 0.25))).toFixed(1) + "px";
+    pgn.textContent = ("0" + (Math.round(pos) + 1)).slice(-2) + " / " + ("0" + N).slice(-2);
+  }
+
+  // ---------- presenting: tween the position, arrow keys / click / hash ----------
+  var pos = 0, anim = null, MS = 1100;
+  function goTo(target) {
+    target = Math.max(0, Math.min(N - 1, target));
+    if (anim) cancelAnimationFrame(anim);
+    if (target < pos || Math.abs(target - pos) > 1) { pos = target; render(pos); return; }   // back = cut
+    var from = pos, t0 = performance.now();
+    (function step(now) {
+      var k = clamp((now - t0) / MS);
+      pos = from + (target - from) * k; render(pos);
+      if (k < 1) anim = requestAnimationFrame(step);
+    })(t0);
+  }
+  window.deck = { render: render, goTo: goTo, get pos() { return pos; }, states: S };
+  addEventListener("keydown", function (e) {
+    if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].indexOf(e.key) >= 0) { e.preventDefault(); goTo(Math.floor(pos + 1e-6) + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].indexOf(e.key) >= 0) { e.preventDefault(); goTo(Math.ceil(pos - 1e-6) - 1); }
+  });
+  addEventListener("click", function (e) { goTo(e.clientX < innerWidth * 0.25 ? Math.ceil(pos - 1e-6) - 1 : Math.floor(pos + 1e-6) + 1); });
+  function fromHash() { var m = /s=([\d.]+)/.exec(location.hash); if (m) { pos = parseFloat(m[1]) - 1; render(pos); } }
+  addEventListener("hashchange", fromHash);
+  var sc = document.getElementById("scaler");
+  function fit() { var k = Math.min(innerWidth / 1920, innerHeight / 1080); sc.style.transform = "translate(-50%, -50%) scale(" + k + ")"; }
+  addEventListener("resize", fit); fit();
+  render(0); fromHash();   // #s=3.5 -> halfway from slide 3 to slide 4 (1-based)
+})();
+</script>
+</body>
+</html>

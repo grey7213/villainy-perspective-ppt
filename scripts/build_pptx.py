@@ -2,18 +2,22 @@
 """
 build_pptx.py — Native Editable .pptx Builder with OOXML 3D Perspective Illusion & Morph Transitions.
 
-Part of Villainy Perspective PPT Skill v3.0 (by AIGCVillainy / grey7213, MIT License).
+Part of Villainy Perspective PPT Skill v3.2 (by AIGCVillainy / grey7213, MIT License).
 Generates 100% native, editable 16:9 PowerPoint / WPS (.pptx) decks featuring:
   - True OOXML <a:scene3d> 3D perspective camera rotation & <a:sp3d> physical extrusion thickness
   - True PowerPoint / WPS Morph (<p159:morph option="byObject"/>) transitions with !! object matching
     so Slide 4 (Flat 2D Poster) smoothly morphs into Slide 5 (4-Layer Exploded 3D Perspective Poster)
   - 6 OKLCH-calibrated Anti-Slop world palettes
   - Zero-distortion smart aspect cropping via Pillow (with upper-third portrait focus)
+  - --mode motif: an aligned 4-6 image series composited inside concentric rings / a sector
+    wheel (picture + blockArc geometry), arcs that sweep to full screen through Morph,
+    stamp-perforated frame and vignette (references/motif-morph-deck.md)
 """
 
 import argparse
 import io
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -129,19 +133,26 @@ def rgb(hex_str: str) -> RGBColor:
 # ---------------------------------------------------------------------------
 # 2. OOXML Native 3D Perspective, Extrusion Thickness & Morph Transitions
 # ---------------------------------------------------------------------------
-def add_morph_transition(slide, speed: str = "med"):
-    """Insert ECMA-376 / MS-PPTX compliant Morph transition (<p159:morph/>) with fade fallback."""
+def add_morph_transition(slide, speed: str = "med", duration_ms: Optional[int] = None):
+    """Insert ECMA-376 / MS-PPTX compliant Morph transition (<p159:morph/>) with fade fallback.
+
+    duration_ms sets an exact transition length (PowerPoint 2010+ p14:dur); without it the
+    speed preset decides (PowerPoint plays fast/med/slow as roughly 0.5/0.75/1.0 s).
+    """
     sld = slide._element
     # Remove existing transition/AlternateContent transitions if any
     for child in list(sld):
         if child.tag in (qn("p:transition"), "{http://schemas.openxmlformats.org/markup-compatibility/2006}AlternateContent"):
             sld.remove(child)
 
+    dur_attr = ""
+    if duration_ms:
+        dur_attr = f' xmlns:p14="http://schemas.microsoft.com/office/powerpoint/2010/main" p14:dur="{int(duration_ms)}"'
     trans_xml = (
         f'<mc:AlternateContent xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" '
         f'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
         f'  <mc:Choice xmlns:p159="http://schemas.microsoft.com/office/powerpoint/2015/09/main" Requires="p159">'
-        f'    <p:transition spd="{speed}" advClick="1">'
+        f'    <p:transition spd="{speed}"{dur_attr} advClick="1">'
         f'      <p159:morph option="byObject"/>'
         f'    </p:transition>'
         f'  </mc:Choice>'
@@ -746,19 +757,398 @@ def build_deck(assets_dir: Path, out_path: Path, theme_id: str = "gallery-obsidi
     print(f"OK: Generated native 3D+Morph PPTX ({len(prs.slides)} slides) -> {out_path}")
 
 
+# ---------------------------------------------------------------------------
+# 6. Motif-Morph Deck: one aligned image series + one ring motif (see references/motif-morph-deck.md)
+# ---------------------------------------------------------------------------
+# All motif geometry is written on a 1920 x 1080 design grid (same numbers as the HTML version).
+# Angles follow CSS conic-gradient: 0 = 12 o'clock, clockwise. r0 = inner radius, r1 = outer radius,
+# a = start angle, s = sweep. s >= 360 means a closed ring / disc.
+GRID_W, GRID_H = 1920, 1080
+EMU_PER_PX = 6350  # 13.333 in * 914400 / 1920
+
+
+def _px(v: float) -> int:
+    return int(round(v * EMU_PER_PX))
+
+
+def fit_variant_bytes(img_path: Path) -> bytes:
+    """Cover-fit one series image to exactly 1920x1080 so every variant shares one pixel grid."""
+    with Image.open(img_path) as im:
+        im = ImageOps.fit(im.convert("RGB"), (GRID_W, GRID_H), method=Image.Resampling.LANCZOS, centering=(0.5, 0.5))
+        buf = io.BytesIO()
+        im.save(buf, format="JPEG", quality=90, optimize=True)
+        return buf.getvalue()
+
+
+def arc_tight_bbox(cx: float, cy: float, r0: float, r1: float, a: float, s: float) -> Tuple[float, float, float, float]:
+    """Bounding box of the visible annular sector.
+
+    PowerPoint stretches a picture into the bounding box of the *drawn path* (not the shape frame),
+    so the crop must be computed from this box or the image will not line up with the background.
+    """
+    if s >= 360:
+        return cx - r1, cy - r1, cx + r1, cy + r1
+
+    def pt(r, ang):
+        t = math.radians(ang)
+        return cx + r * math.sin(t), cy - r * math.cos(t)
+
+    pts = [pt(r1, a), pt(r1, a + s)]
+    pts += [pt(r0, a), pt(r0, a + s)] if r0 > 0 else [(cx, cy)]
+    k = math.ceil(a / 90.0) * 90
+    while k <= a + s:
+        pts.append(pt(r1, k))
+        k += 90
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    return min(xs), min(ys), max(xs), max(ys)
+
+
+def _arc_adjust(r0: float, r1: float, a: float, s: float, full_from: Optional[Tuple[float, float]] = None):
+    """blockArc adj1/adj2/adj3. DrawingML angles start at 3 o'clock, so CSS angle - 90."""
+    th = 50000 if r0 <= 0 else int(round(min(0.5, (r1 - r0) / (2.0 * r1)) * 100000))
+    if s < 360:
+        st = (a - 90) % 360
+        en = (a + s - 90) % 360
+        return st, en, th
+    # Closed ring. Morph interpolates the raw adj values, so pick the closing angles that make the
+    # previous slide's sector grow monotonically instead of shrinking and snapping shut.
+    if full_from is None:
+        return 0.0, 359.99, th
+    st0, en0 = full_from
+    if abs(en0 - st0) < 1e-6 or (st0, en0) == (0.0, 359.99):  # already closed: keep identical values
+        return st0, en0, th
+    if en0 < st0:  # sector wraps through 3 o'clock: close at the midpoint
+        mid = (st0 + en0) / 2.0
+        return mid, mid, th
+    return 0.0, 359.99, th
+
+
+def add_motif_arc(
+    slide,
+    name: str,
+    variant_bytes: bytes,
+    cx: float,
+    cy: float,
+    r0: float,
+    r1: float,
+    a: float,
+    s: float,
+    edge_hex: Optional[str] = "F6F1E7",
+    shadow: bool = True,
+    bevel: bool = True,
+    full_from: Optional[Tuple[float, float]] = None,
+):
+    """A ring / sector / disc showing one variant of the series, aligned pixel-for-pixel with the slide.
+
+    Native picture with blockArc geometry ("crop to shape"). Give the same `!!name` on consecutive
+    slides and Morph will rotate, grow and move it; PowerPoint interpolates the arc angles and the crop.
+    Returns the picture shape; read `.motif_angles` to feed `full_from` of the next slide.
+    """
+    x0, y0, d = cx - r1, cy - r1, 2 * r1
+    pic = slide.shapes.add_picture(io.BytesIO(variant_bytes), _px(x0), _px(y0), _px(d), _px(d))
+    pic.name = name
+
+    st, en, th = _arc_adjust(r0, r1, a, s, full_from)
+    bx0, by0, bx1, by1 = arc_tight_bbox(cx, cy, r0, r1, a, s)
+    bf = pic._element.find(qn("p:blipFill"))
+    src = bf.find(qn("a:srcRect"))
+    if src is None:
+        src = parse_xml(f'<a:srcRect {nsdecls("a")}/>')
+        bf.find(qn("a:blip")).addnext(src)
+    pct = lambda v: str(int(round(v * 100000)))  # noqa: E731
+    src.set("l", pct(bx0 / GRID_W))
+    src.set("t", pct(by0 / GRID_H))
+    src.set("r", pct((GRID_W - bx1) / GRID_W))
+    src.set("b", pct((GRID_H - by1) / GRID_H))
+
+    geom = pic._element.spPr.find(qn("a:prstGeom"))
+    geom.set("prst", "blockArc")
+    av = geom.find(qn("a:avLst"))
+    if av is None:
+        av = parse_xml(f'<a:avLst {nsdecls("a")}/>')
+        geom.append(av)
+    for c in list(av):
+        av.remove(c)
+    for n, v in (("adj1", int(round(st * 60000))), ("adj2", int(round(en * 60000))), ("adj3", th)):
+        av.append(parse_xml(f'<a:gd {nsdecls("a")} name="{n}" fmla="val {v}"/>'))
+
+    if edge_hex:
+        pic.line.color.rgb = rgb(edge_hex)
+        pic.line.width = Pt(0.75)
+        ln_clr = pic._element.spPr.find(qn("a:ln")).find(qn("a:solidFill")).find(qn("a:srgbClr"))
+        ln_clr.append(parse_xml(f'<a:alpha {nsdecls("a")} val="62000"/>'))
+    if shadow:
+        apply_drop_shadow(pic, blur_pt=14, dist_pt=5, dir_deg=45, alpha_pct=48)
+    if bevel:
+        sp_pr = pic._element.spPr
+        sp_pr.append(parse_xml(
+            f'<a:scene3d {nsdecls("a")}><a:camera prst="orthographicFront"/>'
+            f'<a:lightRig rig="threePt" dir="t"/></a:scene3d>'))
+        sp_pr.append(parse_xml(
+            f'<a:sp3d {nsdecls("a")}><a:bevelT w="31750" h="19050" prst="softRound"/></a:sp3d>'))
+    pic.motif_angles = (st, en)
+    return pic
+
+
+def add_full_variant(slide, name: str, variant_bytes: bytes):
+    pic = slide.shapes.add_picture(io.BytesIO(variant_bytes), 0, 0, _px(GRID_W), _px(GRID_H))
+    pic.name = name
+    return pic
+
+
+def add_image_patch(slide, name: str, variant_bytes: bytes, x: float, y: float, w: float, h: float):
+    """A rectangle of one variant, cropped to exactly where it sits: covers objects underneath
+    with the matching piece of the picture (used to show only half a word on the teaser page)."""
+    pic = slide.shapes.add_picture(io.BytesIO(variant_bytes), _px(x), _px(y), _px(w), _px(h))
+    pic.name = name
+    pic.crop_left, pic.crop_top = x / GRID_W, y / GRID_H
+    pic.crop_right, pic.crop_bottom = (GRID_W - x - w) / GRID_W, (GRID_H - y - h) / GRID_H
+    return pic
+
+
+def add_stamp_frame(slide, color_hex: str, inset: float = 46, notch_r: float = 11, step: float = 32, name: str = "!!frame"):
+    """Postage-stamp frame: solid border whose inner edge bites into the picture with a row of semicircles."""
+    x0, y0, x1, y1 = inset, inset, GRID_W - inset, GRID_H - inset
+    nx = max(1, round((x1 - x0) / step))
+    ny = max(1, round((y1 - y0) / step))
+    sx, sy = (x1 - x0) / nx, (y1 - y0) / ny
+    seg = 10
+
+    def notch(cxn, cyn, start_deg):
+        # semicircle bulging inward (into the picture); angles in screen orientation, y down
+        return [(cxn + notch_r * math.cos(math.radians(start_deg - 180 * k / seg)),
+                 cyn + notch_r * math.sin(math.radians(start_deg - 180 * k / seg))) for k in range(seg + 1)]
+
+    inner: List[Tuple[float, float]] = [(x0, y0)]
+    for i in range(nx):  # top edge, left -> right
+        inner += notch(x0 + sx * (i + 0.5), y0, 180)
+    inner.append((x1, y0))
+    for i in range(ny):  # right edge, top -> bottom
+        inner += notch(x1, y0 + sy * (i + 0.5), 270)
+    inner.append((x1, y1))
+    for i in range(nx - 1, -1, -1):  # bottom edge, right -> left
+        inner += notch(x0 + sx * (i + 0.5), y1, 0)
+    inner.append((x0, y1))
+    for i in range(ny - 1, -1, -1):  # left edge, bottom -> top
+        inner += notch(x0, y0 + sy * (i + 0.5), 90)
+
+    fb = slide.shapes.build_freeform(0, 0, scale=EMU_PER_PX)
+    fb.add_line_segments([(GRID_W, 0), (GRID_W, GRID_H), (0, GRID_H)], close=True)  # outer, clockwise
+    fb.move_to(*inner[0])
+    fb.add_line_segments(list(reversed(inner[1:])), close=True)  # inner, counter-clockwise -> hole
+    sh = fb.convert_to_shape(0, 0)
+    sh.name = name
+    sh.fill.solid()
+    sh.fill.fore_color.rgb = rgb(color_hex)
+    sh.line.fill.background()
+    return sh
+
+
+def add_gradient_rect(slide, name: str, x: float, y: float, w: float, h: float, stops, path: Optional[str] = None, angle: float = 0):
+    """Native gradient rectangle. stops = [(pos 0..100, hex, alpha 0..100)]; path='circle' for a vignette."""
+    sh = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, _px(x), _px(y), _px(w), _px(h))
+    sh.name = name
+    sh.line.fill.background()
+    gs = "".join(
+        f'<a:gs pos="{int(p * 1000)}"><a:srgbClr val="{c}"><a:alpha val="{int(al * 1000)}"/></a:srgbClr></a:gs>'
+        for p, c, al in stops
+    )
+    shade = (f'<a:path path="{path}"><a:fillToRect l="50000" t="50000" r="50000" b="50000"/></a:path>'
+             if path else f'<a:lin ang="{int(angle * 60000)}" scaled="0"/>')
+    sp_pr = sh._element.spPr
+    for tag in ("a:solidFill", "a:noFill", "a:gradFill"):
+        e = sp_pr.find(qn(tag))
+        if e is not None:
+            sp_pr.remove(e)
+    sp_pr.find(qn("a:prstGeom")).addnext(parse_xml(f'<a:gradFill {nsdecls("a")} rotWithShape="1"><a:gsLst>{gs}</a:gsLst>{shade}</a:gradFill>'))
+    return sh
+
+
+def add_px_text(slide, x, y, w, h, text, size_pt, color_hex="F7F3EC", font=FONT_SANS, bold=False,
+                align=PP_ALIGN.LEFT, valign=MSO_ANCHOR.TOP, line_spacing=1.2, vertical=False, name=None, shadow=True):
+    tb = add_text(slide, x / 144.0, y / 144.0, w / 144.0, h / 144.0, text, size_pt=size_pt, color_hex=color_hex,
+                  font_name=font, bold=bold, align=align, valign=valign, line_spacing=line_spacing, name=name)
+    if vertical:
+        tb.text_frame._txBody.find(qn("a:bodyPr")).set("vert", "eaVert")
+    if shadow:  # soft offset shadow for legibility on photos (a shadow, not a glow)
+        apply_drop_shadow(tb, blur_pt=9, dist_pt=2, dir_deg=90, alpha_pct=42)
+    return tb
+
+
+MOTIF_DEMO_SPEC = {
+    "title": "同一棵树",
+    "subtitle": "一组图，五种时辰",
+    "note": "年度视觉提案 · 主视觉系列",
+    "toc_title": "目录",
+    "pages": [
+        {"label": "晨曦", "line": "第一缕光落在花上"},
+        {"label": "长夏", "line": "叶子最密的时候"},
+        {"label": "霜降", "line": "逆光里的一树金色"},
+        {"label": "小雪", "line": "留白最多的一页"},
+        {"label": "星河", "line": ""},
+    ],
+}
+
+
+def build_motif_deck(variant_paths: List[Path], out_path: Path, theme_id: str = "gallery-obsidian",
+                     spec: Optional[dict] = None, morph_ms: int = 1100, bevel: bool = True):
+    """Cover (rings) -> contents (sector wheel) -> one page per middle variant (edge arc teases the next)
+    -> teaser (last variant sweeps in only halfway). 4-6 aligned variants."""
+    if not 4 <= len(variant_paths) <= 6:
+        raise SystemExit(f"motif deck needs 4-6 aligned variants, got {len(variant_paths)}")
+    theme = THEMES.get(theme_id, THEMES["gallery-obsidian"])
+    spec = {**MOTIF_DEMO_SPEC, **(spec or {})}
+    n = len(variant_paths)
+    pages = list(spec["pages"])[:n]
+    while len(pages) < n:
+        pages.append({"label": f"第 {len(pages) + 1} 章", "line": ""})
+    V = [fit_variant_bytes(p) for p in variant_paths]
+
+    prs = Presentation()
+    prs.slide_width, prs.slide_height = _px(GRID_W), _px(GRID_H)
+    blank = prs.slide_layouts[6]
+    total = n + 1  # cover + contents + (n-2) chapters + teaser
+    ink, frame_hex = "F7F3EC", theme["bg"]
+
+    def new_slide(idx):
+        s = prs.slides.add_slide(blank)
+        set_slide_bg(s, frame_hex)
+        if idx > 1:
+            add_morph_transition(s, speed="slow", duration_ms=morph_ms)
+        return s
+
+    def finish(s, idx, left_tint=False):
+        if left_tint:
+            add_gradient_rect(s, "!!tint_left", 0, 0, 1150, GRID_H, [(0, "040810", 58), (45, "040810", 26), (100, "040810", 0)])
+        add_gradient_rect(s, "!!vignette", 0, 0, GRID_W, GRID_H,
+                          [(0, "000000", 0), (62, "000000", 0), (100, "000000", 46)], path="circle")
+
+    def chrome(s, idx):
+        add_stamp_frame(s, frame_hex)
+        add_px_text(s, 1560, 986, 260, 34, f"{idx:02d} / {total:02d}", 10, color_hex="E9E4DA", font=FONT_MONO,
+                    align=PP_ALIGN.RIGHT, shadow=False)
+
+    # ---- 1. Cover: base = variant 1, three concentric rings of variants 2..4 around a vertical title
+    C = (600, 540)
+    cover_rings = [(240, 312, -40, 300), (322, 394, 110, 250), (404, 476, 250, 210)]
+    s = new_slide(1)
+    add_full_variant(s, "!!full_v1", V[0])
+    prev = {}
+    for k, (r0, r1, a, sw) in enumerate(cover_rings):
+        sh = add_motif_arc(s, f"!!arc_v{k + 2}", V[k + 1], C[0], C[1], r0, r1, a, sw, bevel=bevel)
+        prev[k + 2] = sh.motif_angles
+    finish(s, 1)
+    add_px_text(s, C[0] - 70, C[1] - 228, 140, 456, spec["title"], 54, font=FONT_SERIF, bold=True,
+                align=PP_ALIGN.CENTER, valign=MSO_ANCHOR.MIDDLE, vertical=True, line_spacing=1.0)
+    add_px_text(s, 1120, 660, 640, 70, spec["subtitle"], 24, font=FONT_SERIF, bold=True)
+    add_px_text(s, 1122, 740, 640, 40, spec["note"], 12, color_hex="E9E4DA")
+    chrome(s, 1)
+
+    # ---- 2. Contents: the rings regroup into an n-sector wheel, one sector per variant
+    W0 = (1300, 540)
+    wedge = 360.0 / n
+    s = new_slide(2)
+    add_full_variant(s, "!!full_v1", V[0])
+    wheel = {}
+    for i in range(n):
+        sh = add_motif_arc(s, f"!!arc_v{i + 1}", V[i], W0[0], W0[1], 150, 420, i * wedge + 1, wedge - 2, bevel=bevel)
+        wheel[i + 1] = sh.motif_angles
+    finish(s, 2, left_tint=True)
+    add_px_text(s, 190, 250, 600, 110, spec["toc_title"], 44, font=FONT_SERIF, bold=True)
+    for i, pg in enumerate(pages):
+        add_px_text(s, 190, 400 + i * 74, 90, 60, f"{i + 1:02d}", 14, color_hex="E9E4DA", font=FONT_MONO, valign=MSO_ANCHOR.MIDDLE)
+        add_px_text(s, 280, 400 + i * 74, 520, 60, pg["label"], 20, font=FONT_SERIF, bold=True, valign=MSO_ANCHOR.MIDDLE)
+    chrome(s, 2)
+    prev = wheel
+
+    # Where each chapter's "next" sliver peeks in from (right edge -> bottom -> top; the left stays clear for text)
+    slivers = [
+        dict(cx=2100, cy=540, r0=430, r1=560, a=200, s=120),
+        dict(cx=960, cy=1250, r0=360, r1=470, a=300, s=110),
+        dict(cx=1240, cy=-200, r0=380, r1=480, a=125, s=110),
+    ]
+    FULL_R = 2300  # a disc this big covers the slide from any centre used here
+
+    # ---- 3..n. One chapter per middle variant: previous variant underneath, current variant
+    #      sweeps from its sector / sliver to a full disc, the next variant peeks in at an edge
+    under = None
+    for v in range(2, n):  # variant index (1-based) shown full on this chapter page
+        idx = v + 1
+        s = new_slide(idx)
+        if under is None:
+            add_full_variant(s, "!!full_v1", V[0])
+        else:
+            add_motif_arc(s, f"!!arc_v{under}", V[under - 1], *under_geom, 0, FULL_R, 0, 360, edge_hex=None,
+                          shadow=False, bevel=False, full_from=under_angles)
+        cxy = W0 if v == 2 else (sl["cx"], sl["cy"])
+        cur = add_motif_arc(s, f"!!arc_v{v}", V[v - 1], cxy[0], cxy[1], 0, FULL_R, 0, 360, edge_hex=None,
+                            shadow=False, bevel=False, full_from=prev[v])
+        sl = slivers[(v - 2) % len(slivers)]
+        nxt = add_motif_arc(s, f"!!arc_v{v + 1}", V[v], sl["cx"], sl["cy"], sl["r0"], sl["r1"], sl["a"], sl["s"], bevel=bevel)
+        prev = {v + 1: nxt.motif_angles}
+        under, under_geom, under_angles = v, cxy, cur.motif_angles
+        finish(s, idx, left_tint=True)
+        pg = pages[v - 1]
+        add_px_text(s, 190, 330, 400, 40, f"{v:02d}", 14, color_hex="E9E4DA", font=FONT_MONO)
+        add_px_text(s, 184, 380, 900, 190, pg["label"], 80, font=FONT_SERIF, bold=True, line_spacing=1.0)
+        if pg.get("line"):
+            add_px_text(s, 190, 590, 900, 56, pg["line"], 16)
+        chrome(s, idx)
+
+    # ---- last: teaser — the last variant sweeps in over only the left half, title cut mid-word
+    idx = n + 1
+    s = new_slide(idx)
+    add_motif_arc(s, f"!!arc_v{under}", V[under - 1], *under_geom, 0, FULL_R, 0, 360, edge_hex=None,
+                  shadow=False, bevel=False, full_from=under_angles)
+    add_motif_arc(s, f"!!arc_v{n}", V[n - 1], 960, 540, 0, 1110, 180, 180, bevel=bevel)
+    finish(s, idx)
+    label = pages[n - 1]["label"]
+    size_px = 168
+    tx = 960 - size_px * (len(label) - 0.5)  # boundary falls through the middle of the last character
+    add_px_text(s, 190, 330, 400, 40, f"{n:02d}", 14, color_hex="E9E4DA", font=FONT_MONO)
+    add_px_text(s, tx - 6, 380, size_px * len(label) + 40, 190, label, 84, font=FONT_SERIF, bold=True, line_spacing=1.0)
+    add_image_patch(s, "patch_half", V[under - 1], 961, 360, 300, 240)
+    chrome(s, idx)
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    prs.save(str(out_path))
+    print(f"OK: motif-morph PPTX ({len(prs.slides)} slides, {n} variants) -> {out_path}")
+
+
+def list_variants(arg: str) -> List[Path]:
+    p = Path(arg)
+    if p.is_dir():
+        return sorted(q for q in p.iterdir() if q.suffix.lower() in {".jpg", ".jpeg", ".png", ".webp"})
+    return [Path(x.strip()) for x in arg.split(",") if x.strip()]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Build native editable 16:9 .pptx with OOXML 3D perspective & Morph.")
-    parser.add_argument("--assets", required=True, help="Directory of compressed artwork images")
+    parser.add_argument("--mode", default="gallery", choices=["gallery", "motif"],
+                        help="gallery = 9-slide art-direction deck; motif = image-series + ring-motif Morph deck")
+    parser.add_argument("--assets", help="[gallery] directory of compressed artwork images")
+    parser.add_argument("--variants", help="[motif] folder (sorted by name) or comma list of 4-6 aligned variants")
     parser.add_argument("--out", required=True, help="Output .pptx file path")
     parser.add_argument("--theme", default="gallery-obsidian", choices=list(THEMES.keys()), help="World palette")
-    parser.add_argument("--spec", default=None, help="Optional JSON file with title/subtitle/author/repo")
+    parser.add_argument("--spec", default=None, help="Optional JSON file with deck copy")
+    parser.add_argument("--morph-ms", type=int, default=1100, help="[motif] Morph duration per slide")
+    parser.add_argument("--no-bevel", action="store_true", help="[motif] flat rings (no 3D bevel), e.g. for WPS")
     args = parser.parse_args()
 
     spec = None
     if args.spec:
         spec = json.loads(Path(args.spec).read_text(encoding="utf-8"))
 
-    build_deck(Path(args.assets), Path(args.out), theme_id=args.theme, spec=spec)
+    if args.mode == "motif":
+        if not args.variants:
+            parser.error("--mode motif needs --variants")
+        build_motif_deck(list_variants(args.variants), Path(args.out), theme_id=args.theme, spec=spec,
+                         morph_ms=args.morph_ms, bevel=not args.no_bevel)
+    else:
+        if not args.assets:
+            parser.error("--mode gallery needs --assets")
+        build_deck(Path(args.assets), Path(args.out), theme_id=args.theme, spec=spec)
 
 
 if __name__ == "__main__":
