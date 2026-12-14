@@ -111,4 +111,4 @@ villainy-perspective-ppt/
 ## 许可与交流
 
 - **MIT License** 完全开源，欢迎 Star ⭐、二创与商用。
-- 抖音搜索 **@AIGCVillainy**，交流 AI 视觉创意、Vibe Coding 与高审美工作流。
+- 抖音搜索 **@纯欲大反派Villainy**，交流 AI 视觉创意、Vibe Coding 与高审美工作流。
